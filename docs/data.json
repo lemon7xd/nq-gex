@@ -1,0 +1,126 @@
+{
+  "stand": "2026-11-27T19:12:14+00:00",
+  "basis": 52.6,
+  "spot_ndx": 26726.39,
+  "spot_nq": 26779.0,
+  "netto_mrd": -141.04,
+  "regime": "negativ",
+  "call_wall": {
+    "ndx": 29000.0,
+    "nq": 29052.61,
+    "abstand": 2273.6,
+    "prozent": 8.49
+  },
+  "put_wall": {
+    "ndx": 25000.0,
+    "nq": 25052.61,
+    "abstand": -1726.4,
+    "prozent": -6.45
+  },
+  "flip": {
+    "vorhanden": true,
+    "ndx": 27545.55,
+    "nq": 27598.16,
+    "abstand": 819.2,
+    "prozent": 3.06
+  },
+  "level": [
+    {
+      "rank": 1,
+      "ndx": 27000.0,
+      "nq": 27052.61,
+      "gex": -62115277389.10512,
+      "positiv": false,
+      "abstand": 273.6,
+      "prozent": 1.02
+    },
+    {
+      "rank": 2,
+      "ndx": 25850.0,
+      "nq": 25902.61,
+      "gex": 44125796091.09581,
+      "positiv": true,
+      "abstand": -876.4,
+      "prozent": -3.27
+    },
+    {
+      "rank": 3,
+      "ndx": 26000.0,
+      "nq": 26052.61,
+      "gex": -29250847895.021347,
+      "positiv": false,
+      "abstand": -726.4,
+      "prozent": -2.71
+    },
+    {
+      "rank": 4,
+      "ndx": 25000.0,
+      "nq": 25052.61,
+      "gex": -24928530350.899105,
+      "positiv": false,
+      "abstand": -1726.4,
+      "prozent": -6.45
+    },
+    {
+      "rank": 5,
+      "ndx": 26200.0,
+      "nq": 26252.61,
+      "gex": -22232399745.412342,
+      "positiv": false,
+      "abstand": -526.4,
+      "prozent": -1.97
+    },
+    {
+      "rank": 6,
+      "ndx": 25200.0,
+      "nq": 25252.61,
+      "gex": -19216762834.408653,
+      "positiv": false,
+      "abstand": -1526.4,
+      "prozent": -5.7
+    },
+    {
+      "rank": 7,
+      "ndx": 26500.0,
+      "nq": 26552.61,
+      "gex": -13557145528.80707,
+      "positiv": false,
+      "abstand": -226.4,
+      "prozent": -0.85
+    },
+    {
+      "rank": 8,
+      "ndx": 29000.0,
+      "nq": 29052.61,
+      "gex": 10474795822.554976,
+      "positiv": true,
+      "abstand": 2273.6,
+      "prozent": 8.49
+    },
+    {
+      "rank": 9,
+      "ndx": 28000.0,
+      "nq": 28052.61,
+      "gex": -8431509967.449898,
+      "positiv": false,
+      "abstand": 1273.6,
+      "prozent": 4.76
+    },
+    {
+      "rank": 10,
+      "ndx": 25500.0,
+      "nq": 25552.61,
+      "gex": -7215613495.414121,
+      "positiv": false,
+      "abstand": -1226.4,
+      "prozent": -4.58
+    }
+  ],
+  "qqq": {
+    "spot": 650.87,
+    "regime": "negativ",
+    "call_wall": 700.0,
+    "put_wall": 600.0,
+    "flip": 660.49
+  }
+}

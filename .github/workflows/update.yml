@@ -1,0 +1,37 @@
+name: GEX aktualisieren
+
+on:
+  schedule:
+    # 21:35 UTC = 22:35 CET (Winter). Nach US-Schluss, wenn das OI feststeht.
+    - cron: "35 21 * * 1-5"
+    # zusaetzlich morgens, falls der Abendlauf fehlschlug
+    - cron: "20 11 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: GEX rechnen
+        run: python scripts/fetch_gex.py
+
+      - name: Ergebnis committen
+        run: |
+          git config user.name  "gex-bot"
+          git config user.email "gex-bot@users.noreply.github.com"
+          git add docs/data.json
+          if git diff --staged --quiet; then
+            echo "keine Änderung"
+          else
+            git commit -m "GEX $(date -u +%Y-%m-%d_%H:%M)"
+            git push
+          fi

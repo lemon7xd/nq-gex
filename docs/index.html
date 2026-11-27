@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e141b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>NQ GEX</title>
+<style>
+  :root{
+    --bg:#0e141b; --card:#171f2a; --txt:#eef3f8; --muted:#8ba0b3;
+    --green:#2ecc71; --red:#eb4c4c; --orange:#f5aa28; --magenta:#eb40eb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       padding:16px 14px 40px;max-width:520px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 2px;letter-spacing:.5px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+  .regime{border-radius:16px;padding:14px 16px;margin-bottom:14px}
+  .regime.neg{background:#2a1418} .regime.pos{background:#12261c}
+  .regime .lbl{font-size:11px;letter-spacing:1.5px;color:var(--muted)}
+  .regime .val{font-size:34px;font-weight:800;line-height:1.1}
+  .regime .meta{font-size:13px;color:var(--muted);margin-top:4px}
+  .neg .val{color:var(--red)} .pos .val{color:var(--green)}
+  .row{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:9px;
+       display:flex;align-items:center;gap:12px}
+  .bar{width:5px;border-radius:3px;align-self:stretch}
+  .name{font-size:12px;letter-spacing:1px;color:var(--muted)}
+  .price{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .dist{margin-left:auto;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+  .h{font-size:13px;letter-spacing:1.5px;color:var(--muted);margin:20px 0 8px}
+  .gex{padding:10px 14px;margin-bottom:6px;font-size:15px;font-variant-numeric:tabular-nums}
+  .gex .r{display:inline-block;width:22px;color:var(--muted)}
+  .gex .p{font-weight:700;display:inline-block;width:82px}
+  .gex .s{display:inline-block;width:22px;font-weight:800}
+  .gex .g{color:var(--muted);font-size:13px}
+  .gex .d{margin-left:auto;font-size:13px}
+  .gex{display:flex;align-items:center}
+  .up{color:var(--green)} .down{color:var(--red)}
+  footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.6}
+  .refresh{margin-top:14px;width:100%;background:var(--card);color:var(--txt);
+           border:0;border-radius:12px;padding:13px;font-size:15px}
+  .err{background:#2a1418;color:#ffb4b4;border-radius:12px;padding:12px;font-size:14px}
+</style>
+</head>
+<body>
+  <h1>NQ GEX</h1>
+  <div class="sub" id="sub">lädt …</div>
+  <div id="app"></div>
+  <button class="refresh" onclick="laden()">Neu laden</button>
+  <footer>
+    Quelle: CBOE (15&nbsp;Min verzögert), eigene Rechnung.<br>
+    Wall = nur über/unter Kurs · GEX = nach Betrag sortiert.<br>
+    Kein Signal, keine Anlageberatung.
+  </footer>
+
+<script>
+const f = (n, d=0) => Number(n).toLocaleString('de-DE', {minimumFractionDigits:d, maximumFractionDigits:d});
+const pct = (n) => (n>0?'+':'') + f(n,2) + ' %';
+const pts = (n) => (n>0?'+':'') + f(n,0) + ' P';
+
+async function laden(){
+  const app = document.getElementById('app');
+  const sub = document.getElementById('sub');
+  try{
+    const r = await fetch('data.json?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    zeichnen(d, app, sub);
+  }catch(e){
+    app.innerHTML = '<div class="err">Keine Daten: ' + e.message + '</div>';
+    sub.textContent = '';
+  }
+}
+
+function zeichnen(d, app, sub){
+  const stand = new Date(d.stand);
+  sub.textContent = 'Stand ' + stand.toLocaleString('de-DE',
+      {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) +
+      ' · NQ ' + f(d.spot_nq) + ' · Basis ' + (d.basis>0?'+':'') + f(d.basis);
+
+  const neg = d.regime === 'negativ';
+  let h = '';
+  h += `<div class="regime ${neg?'neg':'pos'}">
+          <div class="lbl">REGIME</div>
+          <div class="val">${neg?'NEGATIV':'POSITIV'}</div>
+          <div class="meta">Netto-GEX ${d.netto_mrd>0?'+':''}${f(d.netto_mrd,2)} Mrd $ je 1 %
+            → Bewegungen werden ${neg?'verstärkt':'gedämpft'}</div>
+        </div>`;
+
+  const karte = (name, farbe, o) => {
+    const drin = o && o.nq;
+    return `<div class="row">
+      <div class="bar" style="background:${farbe}"></div>
+      <div>
+        <div class="name">${name}</div>
+        <div class="price">${drin ? f(o.nq) : '–'}</div>
+      </div>
+      <div class="dist">${drin
+        ? `<span class="${o.abstand>=0?'up':'down'}">${pts(o.abstand)}</span><br>${pct(o.prozent)}`
+        : '<span style="color:var(--muted)">kein Flip</span>'}</div>
+    </div>`;
+  };
+
+  h += karte('CALL WALL', 'var(--red)', d.call_wall);
+  h += karte('FLIP', 'var(--magenta)', d.flip.vorhanden ? d.flip : null);
+  h += karte('PUT WALL', 'var(--green)', d.put_wall);
+
+  h += '<div class="h">GEX 1–10 &nbsp;·&nbsp; grün = bremst &nbsp;·&nbsp; rot = beschleunigt</div>';
+  for(const l of d.level){
+    const cls = l.positiv ? 'up' : 'down';
+    h += `<div class="gex row" style="margin-bottom:6px">
+            <span class="r">${l.rank}</span>
+            <span class="p">${f(l.nq)}</span>
+            <span class="s ${cls}">${l.positiv?'+':'−'}</span>
+            <span class="g">${f(Math.abs(l.gex)/1e6)} Mio</span>
+            <span class="d ${l.abstand>=0?'up':'down'}">${pts(l.abstand)}</span>
+          </div>`;
+  }
+  app.innerHTML = h;
+}
+
+laden();
+setInterval(laden, 5*60*1000);
+</script>
+</body>
+</html>
