@@ -44,6 +44,10 @@
   .flowbox textarea{width:100%;background:#0f1720;color:var(--txt);border:1px solid #2a3646;
     border-radius:9px;padding:9px;font-size:13px;font-family:ui-monospace,Consolas,monospace;resize:vertical}
   .hint{font-size:11px;color:var(--muted);margin-top:6px}
+  .toggles{display:flex;gap:8px;margin-top:16px}
+  .tgl{flex:1;background:#131b24;color:var(--muted);border:1px solid #2a3646;border-radius:11px;
+       padding:11px 8px;font-size:14px;font-weight:700}
+  .tgl.on{background:#12261c;color:#8ef0b4;border-color:#2f6b4a}
   .copy{margin-top:14px;width:100%;background:#1d3a2a;color:#8ef0b4;border:1px solid #2f6b4a;
          border-radius:12px;padding:13px;font-size:15px;font-weight:700}
   .refresh{margin-top:10px;width:100%;background:var(--card);color:var(--txt);
@@ -60,7 +64,11 @@
     <textarea id="flowIn" rows="4" placeholder="$NQ1!: Call Resistance, 29000, Put Support, 26000, HVL, ..."></textarea>
     <div class="hint">Wird beim Kopieren mitgenommen — du fügst dann alles mit einem Mal ein.</div>
   </div>
-  <button class="copy" id="copyBtn" onclick="kopieren()">📋 Alles kopieren (Seite + Flow)</button>
+  <div class="toggles">
+    <button class="tgl on" id="tglSeite" onclick="schalte('seite')">GEX-Seite</button>
+    <button class="tgl on" id="tglFlow" onclick="schalte('flow')">Flow-Bot</button>
+  </div>
+  <button class="copy" id="copyBtn" onclick="kopieren()">📋 Kopieren</button>
   <button class="refresh" onclick="laden()">Neu laden</button>
   <footer>
     Quelle: CBOE (15&nbsp;Min verzögert), eigene Rechnung.<br>
@@ -137,17 +145,38 @@ function zeichnen(d, app, sub){
 
 let letzteDaten = null;
 
+let optSeite = localStorage.getItem('optSeite') !== '0';
+let optFlow  = localStorage.getItem('optFlow')  !== '0';
+
+function schalte(was){
+  if(was === 'seite'){ optSeite = !optSeite; localStorage.setItem('optSeite', optSeite ? '1' : '0'); }
+  else               { optFlow  = !optFlow;  localStorage.setItem('optFlow',  optFlow  ? '1' : '0'); }
+  malenSchalter();
+}
+
+function malenSchalter(){
+  document.getElementById('tglSeite').className = 'tgl' + (optSeite ? ' on' : '');
+  document.getElementById('tglFlow').className  = 'tgl' + (optFlow  ? ' on' : '');
+}
+
 function kopierText(d){
-  const teile = [
-    `FLIP=${Math.round(d.flip.nq)}`,
-    `CW=${Math.round(d.call_wall.nq)}`,
-    `PW=${Math.round(d.put_wall.nq)}`
-  ];
-  d.level.forEach(l => teile.push(`G${l.rank}=${Math.round(l.nq)}${l.positiv ? '+' : '-'}`));
-  let txt = teile.join(';');
-  const flow = (document.getElementById('flowIn').value || '').trim();
-  if(flow) txt += '|FLOW|' + flow.replace(/\s*\n\s*/g, ' ');
-  return txt;
+  let seite = '';
+  if(optSeite){
+    const teile = [
+      `FLIP=${Math.round(d.flip.nq)}`,
+      `CW=${Math.round(d.call_wall.nq)}`,
+      `PW=${Math.round(d.put_wall.nq)}`
+    ];
+    d.level.forEach(l => teile.push(`G${l.rank}=${Math.round(l.nq)}${l.positiv ? '+' : '-'}`));
+    seite = teile.join(';');
+  }
+  let flow = '';
+  if(optFlow) flow = (document.getElementById('flowIn').value || '').trim().replace(/\s*\n\s*/g, ' ');
+
+  if(seite && flow) return seite + '|FLOW|' + flow;
+  if(seite) return seite;
+  if(flow)  return '|FLOW|' + flow;
+  return '';
 }
 
 // Flow-Text merken
@@ -158,6 +187,7 @@ flowIn.addEventListener('input', () => localStorage.setItem('flowText', flowIn.v
 async function kopieren(){
   if(!letzteDaten) return;
   const txt = kopierText(letzteDaten);
+  if(!txt){ alert('Beide Schalter sind aus — oder die Seite hat noch keine Daten.'); return; }
   try{
     await navigator.clipboard.writeText(txt);
   }catch(e){
@@ -170,6 +200,7 @@ async function kopieren(){
   setTimeout(() => b.textContent = '📋 Für ATAS &amp; TradingView kopieren', 4000);
 }
 
+malenSchalter();
 laden();
 setInterval(laden, 5*60*1000);
 </script>
