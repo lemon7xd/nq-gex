@@ -50,7 +50,7 @@
   <h1>NQ GEX</h1>
   <div class="sub" id="sub">lädt …</div>
   <div id="app"></div>
-  <button class="copy" id="copyBtn" onclick="kopieren()">📋 Für ATAS kopieren</button>
+  <button class="copy" id="copyBtn" onclick="kopieren()">📋 Für ATAS &amp; TradingView kopieren</button>
   <button class="refresh" onclick="laden()">Neu laden</button>
   <footer>
     Quelle: CBOE (15&nbsp;Min verzögert), eigene Rechnung.<br>
@@ -148,8 +148,8 @@ async function kopieren(){
     document.execCommand('copy'); ta.remove();
   }
   const b = document.getElementById('copyBtn');
-  b.textContent = '✓ kopiert – jetzt in ATAS einfügen';
-  setTimeout(() => b.textContent = '📋 Für ATAS kopieren', 4000);
+  b.textContent = '✓ kopiert – jetzt einfügen';
+  setTimeout(() => b.textContent = '📋 Für ATAS &amp; TradingView kopieren', 4000);
 }
 
 laden();
