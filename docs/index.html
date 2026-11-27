@@ -39,6 +39,11 @@
   .gex{display:flex;align-items:center}
   .up{color:var(--green)} .down{color:var(--red)}
   footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.6}
+  .flowbox{margin-top:16px;background:var(--card);border-radius:12px;padding:12px}
+  .flowbox label{display:block;font-size:12px;letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
+  .flowbox textarea{width:100%;background:#0f1720;color:var(--txt);border:1px solid #2a3646;
+    border-radius:9px;padding:9px;font-size:13px;font-family:ui-monospace,Consolas,monospace;resize:vertical}
+  .hint{font-size:11px;color:var(--muted);margin-top:6px}
   .copy{margin-top:14px;width:100%;background:#1d3a2a;color:#8ef0b4;border:1px solid #2f6b4a;
          border-radius:12px;padding:13px;font-size:15px;font-weight:700}
   .refresh{margin-top:10px;width:100%;background:var(--card);color:var(--txt);
@@ -50,7 +55,12 @@
   <h1>NQ GEX</h1>
   <div class="sub" id="sub">lädt …</div>
   <div id="app"></div>
-  <button class="copy" id="copyBtn" onclick="kopieren()">📋 Für ATAS &amp; TradingView kopieren</button>
+  <div class="flowbox">
+    <label for="flowIn">Flow-Bot-Nachricht (optional, wird gespeichert)</label>
+    <textarea id="flowIn" rows="4" placeholder="$NQ1!: Call Resistance, 29000, Put Support, 26000, HVL, ..."></textarea>
+    <div class="hint">Wird beim Kopieren mitgenommen — du fügst dann alles mit einem Mal ein.</div>
+  </div>
+  <button class="copy" id="copyBtn" onclick="kopieren()">📋 Alles kopieren (Seite + Flow)</button>
   <button class="refresh" onclick="laden()">Neu laden</button>
   <footer>
     Quelle: CBOE (15&nbsp;Min verzögert), eigene Rechnung.<br>
@@ -134,8 +144,16 @@ function kopierText(d){
     `PW=${Math.round(d.put_wall.nq)}`
   ];
   d.level.forEach(l => teile.push(`G${l.rank}=${Math.round(l.nq)}${l.positiv ? '+' : '-'}`));
-  return teile.join(';');
+  let txt = teile.join(';');
+  const flow = (document.getElementById('flowIn').value || '').trim();
+  if(flow) txt += '|FLOW|' + flow.replace(/\s*\n\s*/g, ' ');
+  return txt;
 }
+
+// Flow-Text merken
+const flowIn = document.getElementById('flowIn');
+flowIn.value = localStorage.getItem('flowText') || '';
+flowIn.addEventListener('input', () => localStorage.setItem('flowText', flowIn.value));
 
 async function kopieren(){
   if(!letzteDaten) return;
