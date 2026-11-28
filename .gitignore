@@ -1,0 +1,6 @@
+# grosse Bilder und lokale Artefakte nicht ins oeffentliche Repo
+*.png
+!docs/*.png
+.env
+*.key
+__pycache__/
