@@ -42,7 +42,7 @@ def bs_gamma(s: float, k: float, t: float, sigma: float) -> float:
     return math.exp(-0.5 * d1 * d1) / math.sqrt(2 * math.pi) / (s * sigma * math.sqrt(t))
 
 
-def kontrakte(daten: dict) -> list:
+def kontrakte(daten: dict, maxdte: int | None = None) -> list:
     heute = datetime.now(timezone.utc).date()
     out = []
     for o in daten.get("options", []):
@@ -56,6 +56,8 @@ def kontrakte(daten: dict) -> list:
         tage = (verfall - heute).days
         if tage < 0:
             continue
+        if maxdte is not None and tage > maxdte:
+            continue
         iv = float(o.get("iv") or 0)
         oi = float(o.get("open_interest") or 0)
         if oi <= 0 or iv <= 0 or iv > 5:
@@ -64,10 +66,10 @@ def kontrakte(daten: dict) -> list:
     return out
 
 
-def rechnen(symbol: str) -> dict:
+def rechnen(symbol: str, maxdte: int | None = None) -> dict:
     d = hole(symbol)
     spot = float(d.get("current_price") or 0)
-    ks = kontrakte(d)
+    ks = kontrakte(d, maxdte)
     if not ks or spot <= 0:
         raise RuntimeError(f"{symbol}: keine Kontrakte")
 
@@ -164,6 +166,56 @@ def main() -> int:
             "prozent": round((nq - spot_nq) / spot_nq * 100, 2),
         })
 
+    # ── 0DTE: nur heute verfallende Kontrakte ────────────────────────
+    # Am Wochenende existiert kein 0DTE-Verfall. Dann den NAECHSTEN Verfall
+    # nehmen (z. B. Montag) — sonst haette man am Sonntagabend keine Werte.
+    d0, d0_dte = None, 0
+    for dte in range(0, 8):
+        try:
+            kandidat = rechnen("NDX", maxdte=dte)
+        except Exception:
+            continue
+        if kandidat["call_wall"] or kandidat["put_wall"] or kandidat["top"]:
+            d0, d0_dte = kandidat, dte
+            break
+
+    d0_block = {"vorhanden": False, "dte": d0_dte}
+    if d0 and (d0["call_wall"] or d0["put_wall"] or d0["top"]):
+        d0_level = []
+        for i, (strike, gex) in enumerate(d0["top"], start=1):
+            nq0 = strike + b
+            d0_level.append({
+                "rank": i,
+                "nq": round(nq0, 2),
+                "gex": gex,
+                "positiv": gex > 0,
+                "abstand": round(nq0 - spot_nq, 1),
+                "prozent": round((nq0 - spot_nq) / spot_nq * 100, 2),
+            })
+        d0_block = {
+            "vorhanden": True,
+            "dte": d0_dte,
+            "netto_mrd": round(d0["netto"] / 1e9, 2),
+            "regime": "negativ" if d0["netto"] < 0 else "positiv",
+            "call_wall": {
+                "nq": round(d0["call_wall"] + b, 2) if d0["call_wall"] else 0,
+                "abstand": round(d0["call_wall"] + b - spot_nq, 1) if d0["call_wall"] else 0,
+                "prozent": round((d0["call_wall"] + b - spot_nq) / spot_nq * 100, 2) if d0["call_wall"] else 0,
+            },
+            "put_wall": {
+                "nq": round(d0["put_wall"] + b, 2) if d0["put_wall"] else 0,
+                "abstand": round(d0["put_wall"] + b - spot_nq, 1) if d0["put_wall"] else 0,
+                "prozent": round((d0["put_wall"] + b - spot_nq) / spot_nq * 100, 2) if d0["put_wall"] else 0,
+            },
+            "flip": {
+                "vorhanden": d0["flip_gefunden"],
+                "nq": round(d0["flip"] + b, 2) if d0["flip_gefunden"] else 0,
+                "abstand": round(d0["flip"] + b - spot_nq, 1) if d0["flip_gefunden"] else 0,
+                "prozent": round((d0["flip"] + b - spot_nq) / spot_nq * 100, 2) if d0["flip_gefunden"] else 0,
+            },
+            "level": d0_level,
+        }
+
     daten = {
         "stand": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "basis": round(b, 1),
@@ -191,6 +243,7 @@ def main() -> int:
             "prozent": round((ndx["flip"] + b - spot_nq) / spot_nq * 100, 2) if ndx["flip_gefunden"] else 0,
         },
         "level": level,
+        "d0": d0_block,
         "qqq": {
             "spot": qqq["spot"],
             "regime": "negativ" if qqq["netto"] < 0 else "positiv",

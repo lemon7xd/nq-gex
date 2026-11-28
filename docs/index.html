@@ -67,6 +67,7 @@
   <div class="toggles">
     <button class="tgl on" id="tglSeite" onclick="schalte('seite')">GEX-Seite</button>
     <button class="tgl on" id="tglFlow" onclick="schalte('flow')">Flow-Bot</button>
+    <button class="tgl on" id="tglD0" onclick="schalte('d0')">0DTE</button>
   </div>
   <button class="copy" id="copyBtn" onclick="kopieren()">📋 Kopieren</button>
   <button class="refresh" onclick="laden()">Neu laden</button>
@@ -129,6 +130,43 @@ function zeichnen(d, app, sub){
   h += karte('FLIP', 'var(--magenta)', d.flip.vorhanden ? d.flip : null);
   h += karte('PUT WALL', 'var(--green)', d.put_wall);
 
+  // ── 0DTE / nächster Verfall ──
+  const z = d.d0;
+  if(z && z.vorhanden){
+    const titel = z.dte === 0 ? 'HEUTE (0DTE)' : `NÄCHSTER VERFALL (${z.dte} Tage)`;
+    h += `<div class="h">${titel}</div>`;
+    h += `<div class="row">
+            <div class="bar" style="background:#7a5bd6"></div>
+            <div>
+              <div class="name">CALL WALL · 0DTE</div>
+              <div class="price">${z.call_wall.nq ? f(z.call_wall.nq) : '–'}</div>
+            </div>
+            <div class="dist">${z.call_wall.nq
+              ? `<span class="${z.call_wall.abstand>=0?'up':'down'}">${pts(z.call_wall.abstand)}</span><br>${pct(z.call_wall.prozent)}`
+              : ''}</div>
+          </div>`;
+    h += `<div class="row">
+            <div class="bar" style="background:#b06bd6"></div>
+            <div>
+              <div class="name">FLIP · 0DTE</div>
+              <div class="price">${z.flip.vorhanden ? f(z.flip.nq) : '–'}</div>
+            </div>
+            <div class="dist">${z.flip.vorhanden
+              ? `<span class="${z.flip.abstand>=0?'up':'down'}">${pts(z.flip.abstand)}</span><br>${pct(z.flip.prozent)}`
+              : '<span style="color:var(--muted)">kein Flip</span>'}</div>
+          </div>`;
+    h += `<div class="row">
+            <div class="bar" style="background:#3fa87a"></div>
+            <div>
+              <div class="name">PUT WALL · 0DTE</div>
+              <div class="price">${z.put_wall.nq ? f(z.put_wall.nq) : '–'}</div>
+            </div>
+            <div class="dist">${z.put_wall.nq
+              ? `<span class="${z.put_wall.abstand>=0?'up':'down'}">${pts(z.put_wall.abstand)}</span><br>${pct(z.put_wall.prozent)}`
+              : ''}</div>
+          </div>`;
+  }
+
   h += '<div class="h">GEX 1–10 &nbsp;·&nbsp; grün = bremst &nbsp;·&nbsp; rot = beschleunigt</div>';
   for(const l of d.level){
     const cls = l.positiv ? 'up' : 'down';
@@ -147,9 +185,11 @@ let letzteDaten = null;
 
 let optSeite = localStorage.getItem('optSeite') !== '0';
 let optFlow  = localStorage.getItem('optFlow')  !== '0';
+let optD0    = localStorage.getItem('optD0')    !== '0';
 
 function schalte(was){
   if(was === 'seite'){ optSeite = !optSeite; localStorage.setItem('optSeite', optSeite ? '1' : '0'); }
+  else if(was === 'd0'){ optD0 = !optD0; localStorage.setItem('optD0', optD0 ? '1' : '0'); }
   else               { optFlow  = !optFlow;  localStorage.setItem('optFlow',  optFlow  ? '1' : '0'); }
   malenSchalter();
 }
@@ -157,6 +197,7 @@ function schalte(was){
 function malenSchalter(){
   document.getElementById('tglSeite').className = 'tgl' + (optSeite ? ' on' : '');
   document.getElementById('tglFlow').className  = 'tgl' + (optFlow  ? ' on' : '');
+  document.getElementById('tglD0').className    = 'tgl' + (optD0    ? ' on' : '');
 }
 
 function kopierText(d){
@@ -170,13 +211,21 @@ function kopierText(d){
     d.level.forEach(l => teile.push(`G${l.rank}=${l.positiv ? '' : '-'}${Math.round(l.nq)}`));
     seite = teile.join(';');
   }
+  let d0 = '';
+  if(optD0 && d.d0 && d.d0.vorhanden){
+    const t = [`FLIP=${Math.round(d.d0.flip.nq)}`,
+               `CW=${Math.round(d.d0.call_wall.nq)}`,
+               `PW=${Math.round(d.d0.put_wall.nq)}`];
+    d.d0.level.forEach(l => t.push(`G${l.rank}=${l.positiv ? '' : '-'}${Math.round(l.nq)}`));
+    d0 = t.join(';');
+  }
   let flow = '';
   if(optFlow) flow = (document.getElementById('flowIn').value || '').trim().replace(/\s*\n\s*/g, ' ');
 
-  if(seite && flow) return seite + '|FLOW|' + flow;
-  if(seite) return seite;
-  if(flow)  return '|FLOW|' + flow;
-  return '';
+  let out = seite;
+  if(d0) out += (out ? '|0DTE|' : '|0DTE|') + d0;
+  if(flow) out += '|FLOW|' + flow;
+  return out;
 }
 
 // Flow-Text merken
