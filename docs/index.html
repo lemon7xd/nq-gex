@@ -39,6 +39,9 @@
   .gex{display:flex;align-items:center}
   .up{color:var(--green)} .down{color:var(--red)}
   footer{margin-top:22px;color:var(--muted);font-size:11px;line-height:1.6}
+  .out{margin-top:10px;width:100%;min-height:96px;background:#0f1720;color:#9ef0c0;
+        border:1px solid #2f6b4a;border-radius:10px;padding:9px;font-size:12px;
+        font-family:ui-monospace,Consolas,monospace;word-break:break-all}
   .flowbox{margin-top:16px;background:var(--card);border-radius:12px;padding:12px}
   .flowbox label{display:block;font-size:12px;letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
   .flowbox textarea{width:100%;background:#0f1720;color:var(--txt);border:1px solid #2a3646;
@@ -70,6 +73,7 @@
     <button class="tgl on" id="tglD0" onclick="schalte('d0')">0DTE</button>
   </div>
   <button class="copy" id="copyBtn" onclick="kopieren()">📋 Kopieren</button>
+  <textarea id="outBox" class="out" readonly hidden></textarea>
   <button class="refresh" onclick="laden()">Neu laden</button>
   <footer>
     Quelle: CBOE (15&nbsp;Min verzögert), eigene Rechnung.<br>
@@ -234,19 +238,24 @@ flowIn.value = localStorage.getItem('flowText') || '';
 flowIn.addEventListener('input', () => localStorage.setItem('flowText', flowIn.value));
 
 async function kopieren(){
-  if(!letzteDaten) return;
+  if(!letzteDaten){ alert('Die Seite hat noch keine Daten geladen — kurz warten.'); return; }
   const txt = kopierText(letzteDaten);
-  if(!txt){ alert('Beide Schalter sind aus — oder die Seite hat noch keine Daten.'); return; }
-  try{
-    await navigator.clipboard.writeText(txt);
-  }catch(e){
-    const ta = document.createElement('textarea');
-    ta.value = txt; document.body.appendChild(ta); ta.select();
-    document.execCommand('copy'); ta.remove();
-  }
+  if(!txt){ alert('Alle Schalter sind aus — bitte mindestens einen einschalten.'); return; }
+
+  // Text IMMER sichtbar machen: falls der Browser die Zwischenablage blockt,
+  // markiert man den Text hier und drueckt Strg+C.
+  const box = document.getElementById('outBox');
+  box.hidden = false;
+  box.value = txt;
+  box.focus();
+  box.select();
+
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch(e) { ok = false; }
+
   const b = document.getElementById('copyBtn');
-  b.textContent = '✓ kopiert – jetzt einfügen';
-  setTimeout(() => b.textContent = '📋 Für ATAS &amp; TradingView kopieren', 4000);
+  b.textContent = ok ? '✓ kopiert' : '✓ Text steht unten — Strg+C drücken';
+  setTimeout(() => { b.textContent = '📋 Kopieren'; }, 5000);
 }
 
 malenSchalter();
