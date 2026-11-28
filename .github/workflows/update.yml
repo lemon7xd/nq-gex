@@ -2,10 +2,13 @@ name: GEX aktualisieren
 
 on:
   schedule:
-    # 21:35 UTC = 22:35 CET (Winter). Nach US-Schluss, wenn das OI feststeht.
+    # 21:35 UTC = 22:35 CET. Nach US-Schluss, wenn das neue OI feststeht.
     - cron: "35 21 * * 1-5"
-    # zusaetzlich morgens, falls der Abendlauf fehlschlug
+    # Reserve am Mittag
     - cron: "20 11 * * 1-5"
+    # stuendlich waehrend der US-Session (13-21 UTC = 14-22 CET):
+    # OI bleibt gleich, aber Kurs/Abstaende/0DTE verschieben sich.
+    - cron: "5 13-21 * * 1-5"
   workflow_dispatch:
 
 permissions:
