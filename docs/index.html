@@ -167,7 +167,7 @@ function kopierText(d){
       `CW=${Math.round(d.call_wall.nq)}`,
       `PW=${Math.round(d.put_wall.nq)}`
     ];
-    d.level.forEach(l => teile.push(`G${l.rank}=${Math.round(l.nq)}${l.positiv ? '+' : '-'}`));
+    d.level.forEach(l => teile.push(`G${l.rank}=${l.positiv ? '' : '-'}${Math.round(l.nq)}`));
     seite = teile.join(';');
   }
   let flow = '';
