@@ -103,9 +103,16 @@ async function laden(){
 
 function zeichnen(d, app, sub){
   const stand = new Date(d.stand);
-  sub.textContent = 'Stand ' + stand.toLocaleString('de-DE',
+  const min = Math.round((Date.now() - stand.getTime()) / 60000);
+  const alter = min < 1 ? 'gerade eben'
+              : min < 60 ? `vor ${min} Min`
+              : `vor ${Math.round(min/60)} Std`;
+  sub.innerHTML = 'Stand ' + stand.toLocaleString('de-DE',
       {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) +
-      ' · NQ ' + f(d.spot_nq) + ' · Basis ' + (d.basis>0?'+':'') + f(d.basis);
+      ` <span style="opacity:.7">(${alter})</span>` +
+      ' · NQ ' + f(d.spot_nq) + ' · Basis ' + (d.basis>0?'+':'') + f(d.basis) +
+      '<br><span style="opacity:.6">Neu gerechnet wird Mo–Fr um 22:35 und 12:20 — ' +
+      'der Button lädt nur die letzte Datei.</span>';
 
   const neg = d.regime === 'negativ';
   let h = '';
