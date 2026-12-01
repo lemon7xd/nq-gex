@@ -1,5 +1,5 @@
 {
-  "stand": "2026-12-01T22:24:13+00:00",
+  "stand": "2026-12-01T23:11:24+00:00",
   "basis": 61.5,
   "spot_ndx": 27523.77,
   "spot_nq": 27585.25,
@@ -221,10 +221,10 @@
     ]
   },
   "qqq": {
-    "spot": 668.48,
-    "regime": "positiv",
+    "spot": 666.55,
+    "regime": "negativ",
     "call_wall": 680.0,
-    "put_wall": 650.0,
+    "put_wall": 600.0,
     "flip": 666.86
   }
 }
