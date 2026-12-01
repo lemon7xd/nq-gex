@@ -55,6 +55,7 @@
          border-radius:12px;padding:13px;font-size:15px;font-weight:700}
   .refresh{margin-top:10px;width:100%;background:var(--card);color:var(--txt);
            border:0;border-radius:12px;padding:13px;font-size:15px}
+  .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ecc71;margin-left:4px}
   .err{background:#2a1418;color:#ffb4b4;border-radius:12px;padding:12px;font-size:14px}
 </style>
 </head>
@@ -104,15 +105,17 @@ async function laden(){
 function zeichnen(d, app, sub){
   const stand = new Date(d.stand);
   const min = Math.round((Date.now() - stand.getTime()) / 60000);
-  const alter = min < 1 ? 'gerade eben'
-              : min < 60 ? `vor ${min} Min`
-              : `vor ${Math.round(min/60)} Std`;
+  const sek = Math.round((Date.now() - stand.getTime()) / 1000);
+  const alter = sek < 45 ? 'gerade eben'
+              : sek < 3600 ? `vor ${Math.round(sek/60)} Min`
+              : `vor ${Math.round(sek/3600)} Std`;
   sub.innerHTML = 'Stand ' + stand.toLocaleString('de-DE',
       {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) +
       ` <span style="opacity:.7">(${alter})</span>` +
       ' · NQ ' + f(d.spot_nq) + ' · Basis ' + (d.basis>0?'+':'') + f(d.basis) +
-      '<br><span style="opacity:.6">Neu gerechnet wird Mo–Fr um 22:35 und 12:20 — ' +
-      'der Button lädt nur die letzte Datei.</span>';
+      ' <span class="live"></span>' +
+      '<br><span style="opacity:.6">Seite lädt automatisch alle 30 Sek — ' +
+      'Server rechnet Mo–Fr alle 5 Minuten neu.</span>';
 
   const neg = d.regime === 'negativ';
   let h = '';
@@ -267,7 +270,7 @@ async function kopieren(){
 
 malenSchalter();
 laden();
-setInterval(laden, 5*60*1000);
+setInterval(laden, 30*1000);   // automatisch alle 30 Sek neu laden
 </script>
 </body>
 </html>

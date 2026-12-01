@@ -6,9 +6,10 @@ on:
     - cron: "35 21 * * 1-5"
     # Reserve am Mittag
     - cron: "20 11 * * 1-5"
-    # stuendlich waehrend der US-Session (13-21 UTC = 14-22 CET):
-    # OI bleibt gleich, aber Kurs/Abstaende/0DTE verschieben sich.
-    - cron: "5 13-21 * * 1-5"
+    # alle 5 Minuten waehrend deiner Aktivitaetszeit (11-23 UTC = 12-24 CET):
+    # Kurs/Abstaende/0DTE verschieben sich staendig. So ist der Stand,
+    # den der Button laedt, hoechstens 5 Minuten alt.
+    - cron: "*/5 11-23 * * 1-5"
   workflow_dispatch:
 
 permissions:
