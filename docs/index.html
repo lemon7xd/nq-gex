@@ -253,7 +253,7 @@ function kopierText(d){
   return out;
 }
 
-// Flow-Text merken
+// Eingabe merken
 const flowIn = document.getElementById('flowIn');
 flowIn.value = localStorage.getItem('flowText') || '';
 flowIn.addEventListener('input', () => localStorage.setItem('flowText', flowIn.value));
