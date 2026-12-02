@@ -69,14 +69,9 @@
   <h1>NQ GEX</h1>
   <div class="sub" id="sub">lädt …</div>
   <div id="app"></div>
-  <div class="flowbox">
-    <label for="flowIn">Flow-Bot-Nachricht (optional, wird gespeichert)</label>
-    <textarea id="flowIn" rows="4" placeholder="$NQ1!: Call Resistance, 29000, Put Support, 26000, HVL, ..."></textarea>
-    <div class="hint">Wird beim Kopieren mitgenommen — du fügst dann alles mit einem Mal ein.</div>
-  </div>
+
   <div class="toggles">
     <button class="tgl on" id="tglSeite" onclick="schalte('seite')">GEX-Seite</button>
-    <button class="tgl on" id="tglFlow" onclick="schalte('flow')">Flow-Bot</button>
     <button class="tgl on" id="tglD0" onclick="schalte('d0')">0DTE</button>
   </div>
   <button class="copy" id="copyBtn" onclick="kopieren()">📋 Kopieren</button>
@@ -221,19 +216,16 @@ function zeichnen(d, app, sub){
 let letzteDaten = null;
 
 let optSeite = localStorage.getItem('optSeite') !== '0';
-let optFlow  = localStorage.getItem('optFlow')  !== '0';
 let optD0    = localStorage.getItem('optD0')    !== '0';
 
 function schalte(was){
   if(was === 'seite'){ optSeite = !optSeite; localStorage.setItem('optSeite', optSeite ? '1' : '0'); }
   else if(was === 'd0'){ optD0 = !optD0; localStorage.setItem('optD0', optD0 ? '1' : '0'); }
-  else               { optFlow  = !optFlow;  localStorage.setItem('optFlow',  optFlow  ? '1' : '0'); }
   malenSchalter();
 }
 
 function malenSchalter(){
   document.getElementById('tglSeite').className = 'tgl' + (optSeite ? ' on' : '');
-  document.getElementById('tglFlow').className  = 'tgl' + (optFlow  ? ' on' : '');
   document.getElementById('tglD0').className    = 'tgl' + (optD0    ? ' on' : '');
 }
 
@@ -256,12 +248,8 @@ function kopierText(d){
     d.d0.level.forEach(l => t.push(`G${l.rank}=${l.positiv ? '' : '-'}${Math.round(l.nq)}`));
     d0 = t.join(';');
   }
-  let flow = '';
-  if(optFlow) flow = (document.getElementById('flowIn').value || '').trim().replace(/\s*\n\s*/g, ' ');
-
   let out = seite;
   if(d0) out += (out ? '|0DTE|' : '|0DTE|') + d0;
-  if(flow) out += '|FLOW|' + flow;
   return out;
 }
 
