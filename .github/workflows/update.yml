@@ -4,6 +4,8 @@ on:
   schedule:
     # 21:35 UTC = 22:35 CET. Nach US-Schluss, wenn das neue OI feststeht.
     - cron: "35 21 * * 1-5"
+    # 9:30 Uhr — VOR dem Marktstart (15:30 CET) die Levels fuer den Tag
+    - cron: "30 8 * * 1-5"
     # Reserve am Mittag
     - cron: "20 11 * * 1-5"
     # alle 5 Minuten waehrend deiner Aktivitaetszeit (11-23 UTC = 12-24 CET):

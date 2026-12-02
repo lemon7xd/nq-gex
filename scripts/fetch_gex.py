@@ -112,6 +112,7 @@ def rechnen(symbol: str, maxdte: int | None = None) -> dict:
     return {
         "symbol": symbol,
         "spot": round(spot, 2),
+        "iv30": float(d.get("iv30") or 0),
         "netto": gesamt(spot),
         "call_wall": call_wall,
         "put_wall": put_wall,
@@ -145,6 +146,106 @@ def basis() -> float:
     except Exception as e:
         print("Basis nicht abrufbar:", e)
         return 0.0
+
+
+def _yahoo(sym: str) -> dict:
+    """Letzte Kurse und Tagesdaten fuer ein Symbol (kostenlos, kein Key)."""
+    import urllib.parse as up
+    u = (f"https://query1.finance.yahoo.com/v8/finance/chart/{up.quote(sym)}"
+         "?interval=5d&range=10d")
+    req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+    d = json.loads(urllib.request.urlopen(req, timeout=25).read())
+    r = d["chart"]["result"][0]
+    meta = r["meta"]
+    q = (r.get("indicators", {}).get("quote") or [{}])[0]
+    kerzen = [(t, o, h, l, c) for t, o, h, l, c in zip(
+        r.get("timestamp") or [], q.get("open") or [], q.get("high") or [],
+        q.get("low") or [], q.get("close") or []) if c is not None]
+    return {"preis": float(meta.get("regularMarketPrice") or 0),
+            "prev": float(meta.get("chartPreviousClose") or 0),
+            "kerzen": kerzen}
+
+
+def naechster_handelstag(d):
+    import datetime as dt
+    while d.weekday() >= 5:
+        d += dt.timedelta(days=1)
+    return d
+
+
+def analyse(spot_ndx: float, spot_nq: float, iv30: float) -> dict:
+    """Pre-Market-Brief: Kurskontext, VIX, Sektoren, erwartete Bewegung, Pivot.
+
+    Alles aus kostenlosen Quellen und aus wenigen, festen Regeln — keine
+    Prognose, sondern Kontext. Wird als Klartext auf die Seite geschrieben,
+    damit der User den Zusammenhang sieht statt nur Zahlen.
+    """
+    import datetime as dt
+    jetzt = dt.datetime.now(dt.timezone.utc)
+    heute = naechster_handelstag(jetzt.date())
+
+    tage = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+    out = {"gueltig": heute.strftime("%Y-%m-%d"),
+           "gueltig_text": f"{tage[heute.weekday()]}, {heute:%d.%m.}",
+           "bullets": []}
+
+    b = out["bullets"]
+
+    # ── Kurs + Pivot aus der letzten Kerze (klassisch: P = (H+L+C)/3) ──
+    try:
+        ndx = _yahoo("^NDX")
+        kerz = ndx["kerzen"]
+        if len(kerz) >= 2:
+            t, o, h, l, c = kerz[-2]        # letzte ABGESCHLOSSENE Kerze
+            p = (h + l + c) / 3.0
+            r1 = 2 * p - l
+            s1 = 2 * p - h
+            gestern = c
+            tag = (spot_ndx - gestern) / gestern * 100 if gestern else 0
+            out["pivot"] = round(p + (spot_nq - spot_ndx), 1)   # in NQ
+            out["r1"] = round(r1 + (spot_nq - spot_ndx), 1)
+            out["s1"] = round(s1 + (spot_nq - spot_ndx), 1)
+            out["gestern"] = round(gestern, 2)
+            out["tag_prozent"] = round(tag, 2)
+            b.append(f"Vortagsschluss {gestern:,.0f} — heute {tag:+.2f} % davon entfernt.")
+            b.append(f"Pivot (NQ): {out['pivot']:,.0f} · S1 {out['s1']:,.0f} · R1 {out['r1']:,.0f}")
+    except Exception as e:
+        b.append(f"Pivot nicht berechenbar ({type(e).__name__}).")
+
+    # ── Erwartete Tagesbewegung aus IV ──
+    if iv30 > 0:
+        em = spot_nq * (iv30 / 100.0) * (1 / math.sqrt(252))
+        out["erwartet_pts"] = round(em, 0)
+        out["erwartet_proz"] = round(em / spot_nq * 100, 2)
+        b.append(f"Erwartete Tagesbewegung ±{em:,.0f} Punkte ({em / spot_nq * 100:.2f} %) aus IV {iv30:.1f} %.")
+
+    # ── VIX ──
+    try:
+        v = _yahoo("^VIX")
+        out["vix"] = round(v["preis"], 2)
+        b.append(f"VIX {v['preis']:.1f} — " +
+                 ("erhöht, Nervosität im Markt." if v["preis"] > 20 else "ruhig, normaler Zustand."))
+    except Exception:
+        pass
+
+    # ── Sektoren (Rosme guckt XLK/XLY) ──
+    sect = []
+    for sym, name in (("XLK", "Tech"), ("XLY", "Konsum"), ("SMH", "Halbleiter")):
+        try:
+            d = _yahoo(sym)
+            if d["prev"]:
+                pct = (d["preis"] - d["prev"]) / d["prev"] * 100
+                sect.append((name, round(pct, 2)))
+        except Exception:
+            pass
+    if sect:
+        out["sektoren"] = sect
+        schlecht = [n for n, p in sect if p < -0.3]
+        b.append("Sektoren: " + ", ".join(f"{n} {p:+.2f} %" for n, p in sect) +
+                 (" — drückt den Markt." if schlecht else " — trägt den Markt."))
+
+    # ── Zusammenhang in einem Satz ──
+    return out
 
 
 def main() -> int:
@@ -216,8 +317,13 @@ def main() -> int:
             "level": d0_level,
         }
 
+    brief = analyse(ndx["spot"], spot_nq, ndx.get("iv30") or 0.0)
+
     daten = {
         "stand": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "gueltig": brief.get("gueltig", ""),
+        "gueltig_text": brief.get("gueltig_text", ""),
+        "brief": brief,
         "basis": round(b, 1),
         "spot_ndx": ndx["spot"],
         "spot_nq": round(spot_nq, 2),

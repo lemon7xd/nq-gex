@@ -55,7 +55,13 @@
          border-radius:12px;padding:13px;font-size:15px;font-weight:700}
   .refresh{margin-top:10px;width:100%;background:var(--card);color:var(--txt);
            border:0;border-radius:12px;padding:13px;font-size:15px}
-  .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ecc71;margin-left:4px}
+  .gueltig{font-size:13px;letter-spacing:2px;color:var(--orange);font-weight:800;
+           margin:2px 0 8px}
+  .bul{background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:6px;
+       font-size:13px;line-height:1.5}
+  .recalc{margin-top:12px;width:100%;background:#2a2410;color:#f5c451;
+          border:1px solid #6b5a24;border-radius:12px;padding:13px;font-size:15px;font-weight:700}
+    .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ecc71;margin-left:4px}
   .err{background:#2a1418;color:#ffb4b4;border-radius:12px;padding:12px;font-size:14px}
 </style>
 </head>
@@ -75,6 +81,7 @@
   </div>
   <button class="copy" id="copyBtn" onclick="kopieren()">📋 Kopieren</button>
   <textarea id="outBox" class="out" readonly hidden></textarea>
+  <button class="recalc" id="recalcBtn" onclick="neuRechnen()">🔄 Neu rechnen (jetzt)</button>
   <button class="refresh" onclick="laden()">Neu laden</button>
   <footer>
     Quelle: CBOE (15&nbsp;Min verzögert), eigene Rechnung.<br>
@@ -119,6 +126,7 @@ function zeichnen(d, app, sub){
 
   const neg = d.regime === 'negativ';
   let h = '';
+  h += `<div class="gueltig">LEVELS FÜR ${d.gueltig_text || 'heute'}</div>`;
   h += `<div class="regime ${neg?'neg':'pos'}">
           <div class="lbl">REGIME</div>
           <div class="val">${neg?'NEGATIV':'POSITIV'}</div>
@@ -192,6 +200,21 @@ function zeichnen(d, app, sub){
             <span class="d ${l.abstand>=0?'up':'down'}">${pts(l.abstand)}</span>
           </div>`;
   }
+  // ── Pre-Market-Brief ──
+  const b = d.brief || {};
+  if(b.bullets && b.bullets.length){
+    h += '<div class="h">PRE-MARKET BRIEF</div>';
+    if(b.pivot){
+      h += `<div class="bul"><b>Pivot ${f(b.pivot)}</b> · S1 ${f(b.s1)} · R1 ${f(b.r1)} · ` +
+           `erwartet ±${f(b.erwartet_pts||0)} P (${pct(b.erwartet_proz||0)})</div>`;
+    }
+    for(const x of b.bullets) h += `<div class="bul">${x}</div>`;
+    h += '<div class="bul" style="opacity:.75"><b>So liest du das:</b> ' +
+         'Kurs über Flip = Bewegungen werden gedämpft (Range, Fades an den Wänden). ' +
+         'Kurs unter Flip = Trends laufen weiter, Fades scheitern. ' +
+         'Blau/grün = bremsende Zonen, rot = beschleunigende Zonen.</div>';
+  }
+
   app.innerHTML = h;
 }
 
@@ -266,6 +289,66 @@ async function kopieren(){
   const b = document.getElementById('copyBtn');
   b.textContent = ok ? '✓ kopiert' : '✓ Text steht unten — Strg+C drücken';
   setTimeout(() => { b.textContent = '📋 Kopieren'; }, 5000);
+}
+
+// ── Neu rechnen ────────────────────────────────────────────────────────
+// Startet den Server-Lauf direkt. Dafuer braucht die Seite ein Token —
+// das liegt NUR im Browser dieses Geraets, nicht im Repo (sonst koennte es
+// jeder auslesen). Token: fein granular, nur dieses Repo, nur "Actions: write".
+function token(){ return localStorage.getItem('ghToken') || ''; }
+
+async function neuRechnen(){
+  let t = token();
+  if(!t){
+    t = prompt(
+      'Einmalig, nur für diesen Browser:\n\n' +
+      '1. github.com → Settings → Developer settings → Fine-grained tokens\n' +
+      '2. Generate new token → Repository: lemon7xd/nq-gex\n' +
+      '3. Permissions: Actions = Read and write\n' +
+      '4. Token hier einfügen');
+    if(!t) return;
+    localStorage.setItem('ghToken', t.trim());
+    t = token();
+  }
+  const btn = document.getElementById('recalcBtn');
+  btn.textContent = '… starte Berechnung';
+  try{
+    const r = await fetch('https://api.github.com/repos/lemon7xd/nq-gex/actions/workflows/update.yml/dispatches', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + t,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      },
+      body: JSON.stringify({ref: 'main'})
+    });
+    if(r.status === 204){ btn.textContent = '✓ gestartet — warte auf neue Zahlen …'; warteAufNeu(); }
+    else if(r.status === 401 || r.status === 404){
+      localStorage.removeItem('ghToken');
+      alert('Token nicht gültig (Fehler ' + r.status + ') — bitte nochmal eingeben.');
+      btn.textContent = '🔄 Neu rechnen (jetzt)';
+    } else { alert('Fehler ' + r.status); btn.textContent = '🔄 Neu rechnen (jetzt)'; }
+  }catch(e){ alert('Fehler: ' + e.message); btn.textContent = '🔄 Neu rechnen (jetzt)'; }
+}
+
+async function warteAufNeu(){
+  const alt = letzteDaten ? letzteDaten.stand : null;
+  const btn = document.getElementById('recalcBtn');
+  for(let i = 1; i <= 30; i++){
+    await new Promise(r => setTimeout(r, 5000));
+    try{
+      const d = await (await fetch('data.json?t=' + Date.now(), {cache: 'no-store'})).json();
+      if(d.stand !== alt){
+        letzteDaten = d;
+        zeichnen(d, document.getElementById('app'), document.getElementById('sub'));
+        btn.textContent = '✓ neu berechnet';
+        setTimeout(() => { btn.textContent = '🔄 Neu rechnen (jetzt)'; }, 4000);
+        return;
+      }
+    }catch(e){}
+    btn.textContent = `… läuft (${i * 5}s)`;
+  }
+  btn.textContent = '⏱️ dauert länger — später nochmal drücken';
 }
 
 malenSchalter();
