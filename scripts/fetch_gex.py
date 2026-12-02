@@ -248,6 +248,67 @@ def analyse(spot_ndx: float, spot_nq: float, iv30: float) -> dict:
     return out
 
 
+def marktbild(res: dict, brief: dict) -> str:
+    """Klartext: was die Zahlen gerade im Markt bedeuten.
+
+    Erklaert nicht NUR den Zustand, sondern den Mechanismus dahinter —
+    damit der User den Zusammenhang versteht statt nur Regeln zu befolgen.
+    """
+    spot = res["spot_nq"]
+    flip = res.get("flip") or 0
+    cw = res.get("call_wall") or 0
+    pw = res.get("put_wall") or 0
+    em = brief.get("erwartet_pts") or 0
+    t = []
+
+    if flip:
+        ueber = spot > flip
+        t.append(
+            f"Der Kurs steht {abs(spot - flip):,.0f} Punkte {'über' if ueber else 'unter'} "
+            f"der Gamma-Flip-Wall ({flip:,.0f}). "
+            + ("Damit ist die Gamma-Lage **positiv**: Die Market Maker hedgen so, dass "
+               "Bewegungen abgebremst werden. Der Markt neigt zu engen Ranges — Anstiege "
+               "werden verkauft, Rücksetzer werden gekauft."
+               if ueber else
+               "Damit ist die Gamma-Lage **negativ**: Die Market Maker müssen in "
+               "Bewegungsrichtung handeln und heizen Trends an. Rücksetzer werden nicht "
+               "gehalten, Bewegungen laufen weiter."))
+
+    if cw and spot:
+        ab = cw - spot
+        satz = (f"Nach oben ist die **Call Wall {cw:,.0f}** der erste echte Widerstand — "
+                f"{ab:,.0f} Punkte Platz ({ab / spot * 100:.2f} %).")
+        if em > 0:
+            satz += f" Das ist rund {ab / em:.1f}× die erwartete Tagesbewegung (±{em:,.0f} Punkte)."
+        t.append(satz)
+
+    if pw and spot:
+        ab = spot - pw
+        satz = (f"Nach unten fängt die **Put Wall {pw:,.0f}** auf — "
+                f"{ab:,.0f} Punkte entfernt ({ab / spot * 100:.2f} %).")
+        if em > 0:
+            satz += f" Auch das rund {ab / em:.1f}× die erwartete Bewegung."
+        t.append(satz)
+
+    d0 = res.get("d0") or {}
+    if d0.get("call_wall"):
+        t.append(f"Die 0DTE-Wände (Call {d0['call_wall']:,.0f} / Put {d0.get('put_wall') or 0:,.0f}) "
+                 f"sind das Tagesgeschäft: sie wachsen über die Session und gelten nur heute.")
+
+    # Was der User daraus macht
+    if flip and spot:
+        ueber = spot > flip
+        t.append("**Was du daraus machst:** "
+                 + ("Solange der Kurs über dem Flip bleibt, arbeitest du die Ränder der Box ab — "
+                    "Käufe an der Put Wall, Verkäufe an der Call Wall, Stops eng. "
+                    "Erst ein klarer Ausbruch über die Call Wall oder unter die Put Wall ändert das Bild."
+                    if ueber else
+                    "Solange der Kurs unter dem Flip bleibt, handelst du in Trendrichtung — "
+                    "Pullbacks sind Einstiege, Fades gegen den Trend scheitern oft an der nächsten Wand. "
+                    "Erst zurück über den Flip kippt das Bild."))
+    return " ".join(t)
+
+
 def main() -> int:
     ndx = rechnen("NDX")
     qqq = rechnen("QQQ")
@@ -324,6 +385,16 @@ def main() -> int:
         "gueltig": brief.get("gueltig", ""),
         "gueltig_text": brief.get("gueltig_text", ""),
         "brief": brief,
+        "marktbild": marktbild({
+            "spot_nq": spot_nq,
+            "flip": (ndx["flip"] + b) if ndx["flip_gefunden"] else 0,
+            "call_wall": (ndx["call_wall"] + b) if ndx["call_wall"] else 0,
+            "put_wall": (ndx["put_wall"] + b) if ndx["put_wall"] else 0,
+            "d0": {
+                "call_wall": (d0["call_wall"] + b) if d0 and d0["call_wall"] else 0,
+                "put_wall": (d0["put_wall"] + b) if d0 and d0["put_wall"] else 0,
+            },
+        }, brief),
         "basis": round(b, 1),
         "spot_ndx": ndx["spot"],
         "spot_nq": round(spot_nq, 2),

@@ -192,6 +192,13 @@ function zeichnen(d, app, sub){
             <span class="d ${l.abstand>=0?'up':'down'}">${pts(l.abstand)}</span>
           </div>`;
   }
+  // ── Erklaerung: was die Zahlen im Markt bedeuten ──
+  if(d.marktbild){
+    const mb = d.marktbild.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    h += '<div class="h">WAS BEDEUTET DAS?</div>';
+    h += `<div class="bul" style="line-height:1.65">${mb}</div>`;
+  }
+
   // ── Pre-Market-Brief ──
   const b = d.brief || {};
   if(b.bullets && b.bullets.length){
