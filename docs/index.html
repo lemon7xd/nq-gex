@@ -42,9 +42,6 @@
   .out{margin-top:10px;width:100%;min-height:96px;background:#0f1720;color:#9ef0c0;
         border:1px solid #2f6b4a;border-radius:10px;padding:9px;font-size:12px;
         font-family:ui-monospace,Consolas,monospace;word-break:break-all}
-  .flowbox{margin-top:16px;background:var(--card);border-radius:12px;padding:12px}
-  .flowbox label{display:block;font-size:12px;letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
-  .flowbox textarea{width:100%;background:#0f1720;color:var(--txt);border:1px solid #2a3646;
     border-radius:9px;padding:9px;font-size:13px;font-family:ui-monospace,Consolas,monospace;resize:vertical}
   .hint{font-size:11px;color:var(--muted);margin-top:6px}
   .toggles{display:flex;gap:8px;margin-top:16px}
@@ -253,10 +250,6 @@ function kopierText(d){
   return out;
 }
 
-// Eingabe merken
-const flowIn = document.getElementById('flowIn');
-flowIn.value = localStorage.getItem('flowText') || '';
-flowIn.addEventListener('input', () => localStorage.setItem('flowText', flowIn.value));
 
 async function kopieren(){
   if(!letzteDaten){ alert('Die Seite hat noch keine Daten geladen — kurz warten.'); return; }
