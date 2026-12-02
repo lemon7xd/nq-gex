@@ -1,5 +1,5 @@
 {
-  "stand": "2026-12-02T21:25:16+00:00",
+  "stand": "2026-12-02T23:19:49+00:00",
   "gueltig": "2026-12-02",
   "gueltig_text": "Mittwoch, 02.12.",
   "brief": {
@@ -19,7 +19,7 @@
     "tag_prozent": 2.32,
     "erwartet_pts": 384.0,
     "erwartet_proz": 1.4,
-    "vix": 18.39,
+    "vix": 18.38,
     "sektoren": [
       [
         "Tech",
@@ -35,11 +35,11 @@
       ]
     ]
   },
-  "marktbild": "Der Kurs steht 64 Punkte unter der Gamma-Flip-Wall (27,471). Damit ist die Gamma-Lage **negativ**: Die Market Maker müssen in Bewegungsrichtung handeln und heizen Trends an. Rücksetzer werden nicht gehalten, Bewegungen laufen weiter. Nach oben ist die **Call Wall 27,914** der erste echte Widerstand — 507 Punkte Platz (1.85 %). Das ist rund 1.3× die erwartete Tagesbewegung (±384 Punkte). Nach unten fängt die **Put Wall 27,039** auf — 368 Punkte entfernt (1.34 %). Auch das rund 1.0× die erwartete Bewegung. Die 0DTE-Wände (Call 27,439 / Put 27,339) sind das Tagesgeschäft: sie wachsen über die Session und gelten nur heute. **Was du daraus machst:** Solange der Kurs unter dem Flip bleibt, handelst du in Trendrichtung — Pullbacks sind Einstiege, Fades gegen den Trend scheitern oft an der nächsten Wand. Erst zurück über den Flip kippt das Bild.",
+  "marktbild": "Der Kurs steht 19 Punkte unter der Gamma-Flip-Wall (27,425). Damit ist die Gamma-Lage **negativ**: Die Market Maker müssen in Bewegungsrichtung handeln und heizen Trends an. Rücksetzer werden nicht gehalten, Bewegungen laufen weiter. Nach oben ist die **Call Wall 27,914** der erste echte Widerstand — 507 Punkte Platz (1.85 %). Das ist rund 1.3× die erwartete Tagesbewegung (±384 Punkte). Nach unten fängt die **Put Wall 27,039** auf — 368 Punkte entfernt (1.34 %). Auch das rund 1.0× die erwartete Bewegung. Die 0DTE-Wände (Call 27,439 / Put 27,339) sind das Tagesgeschäft: sie wachsen über die Session und gelten nur heute. **Was du daraus machst:** Solange der Kurs unter dem Flip bleibt, handelst du in Trendrichtung — Pullbacks sind Einstiege, Fades gegen den Trend scheitern oft an der nächsten Wand. Erst zurück über den Flip kippt das Bild.",
   "basis": 38.9,
   "spot_ndx": 27367.55,
   "spot_nq": 27406.5,
-  "netto_mrd": -17.79,
+  "netto_mrd": -5.3,
   "regime": "negativ",
   "call_wall": {
     "ndx": 27875.0,
@@ -55,17 +55,17 @@
   },
   "flip": {
     "vorhanden": true,
-    "ndx": 27431.58,
-    "nq": 27470.53,
-    "abstand": 64.0,
-    "prozent": 0.23
+    "ndx": 27386.25,
+    "nq": 27425.2,
+    "abstand": 18.7,
+    "prozent": 0.07
   },
   "level": [
     {
       "rank": 1,
       "ndx": 27000.0,
       "nq": 27038.95,
-      "gex": -52102712267.72575,
+      "gex": -52482434259.5345,
       "positiv": false,
       "abstand": -367.5,
       "prozent": -1.34
@@ -74,7 +74,7 @@
       "rank": 2,
       "ndx": 25850.0,
       "nq": 25888.95,
-      "gex": 40541751115.933304,
+      "gex": 40396313267.49187,
       "positiv": true,
       "abstand": -1517.5,
       "prozent": -5.54
@@ -83,7 +83,7 @@
       "rank": 3,
       "ndx": 26000.0,
       "nq": 26038.95,
-      "gex": -30460652649.185562,
+      "gex": -30461261916.676727,
       "positiv": false,
       "abstand": -1367.5,
       "prozent": -4.99
@@ -92,7 +92,7 @@
       "rank": 4,
       "ndx": 26200.0,
       "nq": 26238.95,
-      "gex": -23736379888.766327,
+      "gex": -23699055490.168125,
       "positiv": false,
       "abstand": -1167.5,
       "prozent": -4.26
@@ -101,7 +101,7 @@
       "rank": 5,
       "ndx": 25000.0,
       "nq": 25038.95,
-      "gex": -21704127746.647167,
+      "gex": -21650407415.232456,
       "positiv": false,
       "abstand": -2367.5,
       "prozent": -8.64
@@ -110,7 +110,7 @@
       "rank": 6,
       "ndx": 27875.0,
       "nq": 27913.95,
-      "gex": 20444484333.558907,
+      "gex": 20470688600.041897,
       "positiv": true,
       "abstand": 507.5,
       "prozent": 1.85
@@ -119,7 +119,7 @@
       "rank": 7,
       "ndx": 28475.0,
       "nq": 28513.95,
-      "gex": 18792374863.577175,
+      "gex": 18825319046.92552,
       "positiv": true,
       "abstand": 1107.5,
       "prozent": 4.04
@@ -128,7 +128,7 @@
       "rank": 8,
       "ndx": 26500.0,
       "nq": 26538.95,
-      "gex": -16573596344.445702,
+      "gex": -16669257881.668781,
       "positiv": false,
       "abstand": -867.5,
       "prozent": -3.17
@@ -137,7 +137,7 @@
       "rank": 9,
       "ndx": 25200.0,
       "nq": 25238.95,
-      "gex": -15108525290.579739,
+      "gex": -15107483412.038074,
       "positiv": false,
       "abstand": -2167.5,
       "prozent": -7.91
@@ -146,7 +146,7 @@
       "rank": 10,
       "ndx": 27100.0,
       "nq": 27138.95,
-      "gex": 14365920185.952932,
+      "gex": 14275300009.177092,
       "positiv": true,
       "abstand": -267.5,
       "prozent": -0.98
@@ -257,10 +257,10 @@
     ]
   },
   "qqq": {
-    "spot": 665.51,
+    "spot": 664.04,
     "regime": "negativ",
     "call_wall": 680.0,
     "put_wall": 600.0,
-    "flip": 671.53
+    "flip": 671.14
   }
 }
