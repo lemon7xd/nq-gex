@@ -1,5 +1,5 @@
 {
-  "stand": "2026-12-03T13:16:11+00:00",
+  "stand": "2026-12-03T13:29:51+00:00",
   "gueltig": "2026-12-03",
   "gueltig_text": "Donnerstag, 03.12.",
   "brief": {
@@ -9,7 +9,7 @@
       "Vortagsschluss 26,746 — heute +2.32 % davon entfernt.",
       "Pivot (NQ): 26,717 · S1 26,415 · R1 27,048",
       "Erwartete Tagesbewegung ±382 Punkte (1.40 %) aus IV 22.2 %.",
-      "VIX 21.6 — erhöht, Nervosität im Markt.",
+      "VIX 20.7 — erhöht, Nervosität im Markt.",
       "Sektoren: Tech +0.50 %, Konsum +3.64 %, Halbleiter -1.02 % — drückt den Markt."
     ],
     "pivot": 26717.1,
@@ -19,7 +19,7 @@
     "tag_prozent": 2.32,
     "erwartet_pts": 382.0,
     "erwartet_proz": 1.4,
-    "vix": 21.57,
+    "vix": 20.69,
     "sektoren": [
       [
         "Tech",
@@ -257,10 +257,10 @@
     ]
   },
   "qqq": {
-    "spot": 658.25,
+    "spot": 660.79,
     "regime": "negativ",
     "call_wall": 715.0,
     "put_wall": 650.0,
-    "flip": 670.88
+    "flip": 670.96
   }
 }
