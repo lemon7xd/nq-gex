@@ -1,5 +1,5 @@
 {
-  "stand": "2026-12-03T23:11:40+00:00",
+  "stand": "2026-12-03T23:26:32+00:00",
   "gueltig": "2026-12-03",
   "gueltig_text": "Donnerstag, 03.12.",
   "brief": {
@@ -257,7 +257,7 @@
     ]
   },
   "qqq": {
-    "spot": 672.86,
+    "spot": 672.1,
     "regime": "positiv",
     "call_wall": 715.0,
     "put_wall": 650.0,
