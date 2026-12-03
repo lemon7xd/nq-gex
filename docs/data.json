@@ -1,5 +1,5 @@
 {
-  "stand": "2026-12-03T11:00:24+00:00",
+  "stand": "2026-12-03T13:16:11+00:00",
   "gueltig": "2026-12-03",
   "gueltig_text": "Donnerstag, 03.12.",
   "brief": {
@@ -8,8 +8,8 @@
     "bullets": [
       "Vortagsschluss 26,746 — heute +2.32 % davon entfernt.",
       "Pivot (NQ): 26,717 · S1 26,415 · R1 27,048",
-      "Erwartete Tagesbewegung ±383 Punkte (1.40 %) aus IV 22.2 %.",
-      "VIX 20.2 — erhöht, Nervosität im Markt.",
+      "Erwartete Tagesbewegung ±382 Punkte (1.40 %) aus IV 22.2 %.",
+      "VIX 21.6 — erhöht, Nervosität im Markt.",
       "Sektoren: Tech +0.50 %, Konsum +3.64 %, Halbleiter -1.02 % — drückt den Markt."
     ],
     "pivot": 26717.1,
@@ -17,9 +17,9 @@
     "s1": 26415.4,
     "gestern": 26746.1,
     "tag_prozent": 2.32,
-    "erwartet_pts": 383.0,
+    "erwartet_pts": 382.0,
     "erwartet_proz": 1.4,
-    "vix": 20.17,
+    "vix": 21.57,
     "sektoren": [
       [
         "Tech",
@@ -35,7 +35,7 @@
       ]
     ]
   },
-  "marktbild": "Der Kurs steht 43 Punkte über der Gamma-Flip-Wall (27,324). Damit ist die Gamma-Lage **positiv**: Die Market Maker hedgen so, dass Bewegungen abgebremst werden. Der Markt neigt zu engen Ranges — Anstiege werden verkauft, Rücksetzer werden gekauft. Nach oben ist die **Call Wall 27,875** der erste echte Widerstand — 507 Punkte Platz (1.85 %). Das ist rund 1.3× die erwartete Tagesbewegung (±383 Punkte). Nach unten fängt die **Put Wall 27,000** auf — 368 Punkte entfernt (1.34 %). Auch das rund 1.0× die erwartete Bewegung. Die 0DTE-Wände (Call 27,720 / Put 25,300) sind das Tagesgeschäft: sie wachsen über die Session und gelten nur heute. **Was du daraus machst:** Solange der Kurs über dem Flip bleibt, arbeitest du die Ränder der Box ab — Käufe an der Put Wall, Verkäufe an der Call Wall, Stops eng. Erst ein klarer Ausbruch über die Call Wall oder unter die Put Wall ändert das Bild.",
+  "marktbild": "Der Kurs steht 43 Punkte über der Gamma-Flip-Wall (27,324). Damit ist die Gamma-Lage **positiv**: Die Market Maker hedgen so, dass Bewegungen abgebremst werden. Der Markt neigt zu engen Ranges — Anstiege werden verkauft, Rücksetzer werden gekauft. Nach oben ist die **Call Wall 27,875** der erste echte Widerstand — 507 Punkte Platz (1.85 %). Das ist rund 1.3× die erwartete Tagesbewegung (±382 Punkte). Nach unten fängt die **Put Wall 27,000** auf — 368 Punkte entfernt (1.34 %). Auch das rund 1.0× die erwartete Bewegung. Die 0DTE-Wände (Call 27,720 / Put 25,300) sind das Tagesgeschäft: sie wachsen über die Session und gelten nur heute. **Was du daraus machst:** Solange der Kurs über dem Flip bleibt, arbeitest du die Ränder der Box ab — Käufe an der Put Wall, Verkäufe an der Call Wall, Stops eng. Erst ein klarer Ausbruch über die Call Wall oder unter die Put Wall ändert das Bild.",
   "basis": 0.0,
   "spot_ndx": 27367.55,
   "spot_nq": 27367.55,
@@ -257,10 +257,10 @@
     ]
   },
   "qqq": {
-    "spot": 662.81,
+    "spot": 658.25,
     "regime": "negativ",
     "call_wall": 715.0,
     "put_wall": 650.0,
-    "flip": 669.79
+    "flip": 670.88
   }
 }
