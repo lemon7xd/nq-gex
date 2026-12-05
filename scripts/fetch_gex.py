@@ -1,10 +1,20 @@
 #!/usr/bin/env python3
 """GEX-Karte fuer GitHub Actions: holt CBOE-Daten, rechnet, schreibt data.json.
 
+QUELLE: QQQ-Optionskette (CBOE, 15 min verzoegert). Warum QQQ und nicht NDX:
+das Open Interest bei QQQ ist ~70x tiefer (gemessen 2026-12-05: 15,0 Mio gegen
+205k Kontrakte) — nur daraus werden Waende zu echten Positionen statt Rauschen.
+Unsere 15-Jahres-Historie ist zudem QQQ-basiert, also methodisch gleich.
+
+UMRECHNUNG auf NQ (multiplikativ, nicht additiv wie frueher die Basis):
+    NQ-Wert  =  QQQ-Wert  x  quot,     quot = NQ-Kurs / QQQ-Kurs
+Der Quotient wird aus zwei Yahoo-Reihen mit IDENTISCHEM Zeitstempel gezogen
+(NQ=F und QQQ) — sonst gibt es Sprungfehler wie frueher bei der additiven Basis.
+
 Keine Abhaengigkeiten ausser der Standardbibliothek — laeuft auf jedem Runner.
 
 Erzeugt docs/data.json mit:
-  spot/basis, Regime, Call Wall, Put Wall, Flip, GEX 1-10 (in NQ-Punkten)
+  spot/quot, Regime, Call Wall, Put Wall, Flip, GEX 1-10 (alles in NQ-Punkten)
 """
 from __future__ import annotations
 
@@ -24,6 +34,7 @@ KOPF = {
 }
 MUSTER = re.compile(r"^([A-Z]+)(\d{6})([CP])(\d{8})$")
 ZIEL = Path(__file__).resolve().parent.parent / "docs" / "data.json"
+QUELLE = "QQQ"
 
 
 def hole(symbol: str) -> dict:
@@ -73,13 +84,16 @@ def rechnen(symbol: str, maxdte: int | None = None) -> dict:
     if not ks or spot <= 0:
         raise RuntimeError(f"{symbol}: keine Kontrakte")
 
-    gex, put_oi = {}, {}
+    gex, call_g, put_g = {}, {}, {}
     for strike, tage, iv, oi, call in ks:
         g = bs_gamma(spot, strike, max(tage, 1) / 365.0, iv)
         v = oi * g * spot * spot * 100 * (1 if call else -1)
         gex[strike] = gex.get(strike, 0.0) + v
-        if not call:
-            put_oi[strike] = put_oi.get(strike, 0.0) + oi
+        gw = oi * g                       # Gamma-Gewicht je Strike (wie in der Historie)
+        if call:
+            call_g[strike] = call_g.get(strike, 0.0) + gw
+        else:
+            put_g[strike] = put_g.get(strike, 0.0) + gw
 
     def gesamt(s: float) -> float:
         return sum(
@@ -88,10 +102,16 @@ def rechnen(symbol: str, maxdte: int | None = None) -> dict:
         )
 
     band = spot * 0.10
-    ueber = {k: v for k, v in gex.items() if spot < k <= spot + band and v > 0}
-    unten = {k: v for k, v in put_oi.items() if spot - band <= k < spot}
-    call_wall = max(ueber, key=ueber.get) if ueber else 0.0
-    put_wall = max(unten, key=unten.get) if unten else 0.0
+    # Waende = staerkste Gamma-Haeufung je Seite, und zwar AUF DER JEWEILIGEN
+    # SEITE DES KURSES: Call Wall UEBER dem Kurs (= Widerstand nach oben),
+    # Put Wall UNTER dem Kurs (= Stuetze nach unten). Das ist die Semantik, die
+    # der Seitentext verspricht. Auswahlmass: Gamma x OI je Strike und Seite —
+    # GLEICHE Definition wie in der 15-Jahres-Historie (analyse/gex_02_historie.py),
+    # sonst sind Tageswerte und Historie nicht vergleichbar.
+    call_wall = max({k: v for k, v in call_g.items() if spot < k <= spot + band},
+                    key=call_g.get, default=0.0)
+    put_wall = max({k: v for k, v in put_g.items() if spot - band <= k < spot},
+                   key=put_g.get, default=0.0)
 
     flip, gefunden = 0.0, False
     lo, hi = spot * 0.85, spot * 1.15
@@ -134,18 +154,24 @@ def _serie(symbol: str) -> dict:
     return {t: c for t, c in zip(ts, cl) if c is not None}
 
 
-def basis() -> float:
-    """NQ - NDX, nur mit identischem Zeitstempel (sonst 100+ Punkte Fehler)."""
+def quot() -> float:
+    """NQ je QQQ-Punkt — nur mit identischem Zeitstempel (sonst Sprungfehler)."""
     try:
-        a, b = _serie("NQ=F"), _serie("^NDX")
+        a, b = _serie("NQ=F"), _serie("QQQ")
         gemeinsam = set(a) & set(b)
-        if not gemeinsam:
-            return 0.0
-        t = max(gemeinsam)
-        return float(a[t]) - float(b[t])
+        if gemeinsam:
+            t = max(gemeinsam)
+            return float(a[t]) / float(b[t])
     except Exception as e:
-        print("Basis nicht abrufbar:", e)
-        return 0.0
+        print("Quotient aus 1-Min-Reihen nicht abrufbar:", e)
+    # Rueckfall: letzte Kurse beider Symbole (leicht asynchron, aber brauchbar)
+    try:
+        na, nb = _yahoo("NQ=F")["preis"], _yahoo("QQQ")["preis"]
+        if na and nb:
+            return na / nb
+    except Exception as e:
+        print("Quotient auch aus Tageskursen nicht abrufbar:", e)
+    raise RuntimeError("Umrechnungsfaktor QQQ->NQ nicht bestimmbar")
 
 
 def _yahoo(sym: str) -> dict:
@@ -173,12 +199,13 @@ def naechster_handelstag(d):
     return d
 
 
-def analyse(spot_ndx: float, spot_nq: float, iv30: float) -> dict:
+def analyse(spot_qqq: float, spot_nq: float, iv30: float, q: float) -> dict:
     """Pre-Market-Brief: Kurskontext, VIX, Sektoren, erwartete Bewegung, Pivot.
 
     Alles aus kostenlosen Quellen und aus wenigen, festen Regeln — keine
     Prognose, sondern Kontext. Wird als Klartext auf die Seite geschrieben,
     damit der User den Zusammenhang sieht statt nur Zahlen.
+    Kerzenbasis ist QQQ, alle Ausgaben in NQ-Punkten (x q).
     """
     import datetime as dt
     jetzt = dt.datetime.now(dt.timezone.utc)
@@ -191,23 +218,22 @@ def analyse(spot_ndx: float, spot_nq: float, iv30: float) -> dict:
 
     b = out["bullets"]
 
-    # ── Kurs + Pivot aus der letzten Kerze (klassisch: P = (H+L+C)/3) ──
+    # ── Kurs + Pivot aus der letzten QQQ-Kerze (klassisch: P = (H+L+C)/3) ──
     try:
-        ndx = _yahoo("^NDX")
-        kerz = ndx["kerzen"]
+        kerz = _yahoo("QQQ")["kerzen"]
         if len(kerz) >= 2:
             t, o, h, l, c = kerz[-2]        # letzte ABGESCHLOSSENE Kerze
             p = (h + l + c) / 3.0
             r1 = 2 * p - l
             s1 = 2 * p - h
             gestern = c
-            tag = (spot_ndx - gestern) / gestern * 100 if gestern else 0
-            out["pivot"] = round(p + (spot_nq - spot_ndx), 1)   # in NQ
-            out["r1"] = round(r1 + (spot_nq - spot_ndx), 1)
-            out["s1"] = round(s1 + (spot_nq - spot_ndx), 1)
-            out["gestern"] = round(gestern, 2)
+            tag = (spot_qqq - gestern) / gestern * 100 if gestern else 0
+            out["pivot"] = round(p * q, 1)          # in NQ
+            out["r1"] = round(r1 * q, 1)
+            out["s1"] = round(s1 * q, 1)
+            out["gestern"] = round(gestern * q, 2)
             out["tag_prozent"] = round(tag, 2)
-            b.append(f"Vortagsschluss {gestern:,.0f} — heute {tag:+.2f} % davon entfernt.")
+            b.append(f"Vortagsschluss {gestern * q:,.0f} (NQ) — heute {tag:+.2f} % davon entfernt.")
             b.append(f"Pivot (NQ): {out['pivot']:,.0f} · S1 {out['s1']:,.0f} · R1 {out['r1']:,.0f}")
     except Exception as e:
         b.append(f"Pivot nicht berechenbar ({type(e).__name__}).")
@@ -310,22 +336,25 @@ def marktbild(res: dict, brief: dict) -> str:
 
 
 def main() -> int:
-    ndx = rechnen("NDX")
-    qqq = rechnen("QQQ")
-    b = basis()
-    spot_nq = ndx["spot"] + b
+    q = quot()                      # NQ je QQQ-Punkt
+    qqq = rechnen(QUELLE)           # alle Faelligkeiten, in QQQ-Punkten
+    spot_nq = qqq["spot"] * q
+
+    def nq(x: float) -> float:
+        """QQQ-Punkte -> NQ-Punkte."""
+        return round(x * q, 2)
 
     level = []
-    for i, (strike, gex) in enumerate(ndx["top"], start=1):
-        nq = strike + b
+    for i, (strike, gex) in enumerate(qqq["top"], start=1):
+        p = nq(strike)
         level.append({
             "rank": i,
-            "ndx": strike,
-            "nq": round(nq, 2),
+            "qqq": strike,
+            "nq": p,
             "gex": gex,
             "positiv": gex > 0,
-            "abstand": round(nq - spot_nq, 1),
-            "prozent": round((nq - spot_nq) / spot_nq * 100, 2),
+            "abstand": round(p - spot_nq, 1),
+            "prozent": round((p - spot_nq) / spot_nq * 100, 2),
         })
 
     # ── 0DTE: nur heute verfallende Kontrakte ────────────────────────
@@ -334,51 +363,47 @@ def main() -> int:
     d0, d0_dte = None, 0
     for dte in range(0, 8):
         try:
-            kandidat = rechnen("NDX", maxdte=dte)
+            kandidat = rechnen(QUELLE, maxdte=dte)
         except Exception:
             continue
         if kandidat["call_wall"] or kandidat["put_wall"] or kandidat["top"]:
             d0, d0_dte = kandidat, dte
             break
 
+    def blk(strike: float, vorhanden: bool = True) -> dict:
+        if not strike:
+            return {"vorhanden": vorhanden, "qqq": 0, "nq": 0, "abstand": 0, "prozent": 0}
+        p = nq(strike)
+        return {"vorhanden": vorhanden, "qqq": strike, "nq": p,
+                "abstand": round(p - spot_nq, 1),
+                "prozent": round((p - spot_nq) / spot_nq * 100, 2)}
+
     d0_block = {"vorhanden": False, "dte": d0_dte}
     if d0 and (d0["call_wall"] or d0["put_wall"] or d0["top"]):
         d0_level = []
         for i, (strike, gex) in enumerate(d0["top"], start=1):
-            nq0 = strike + b
+            p = nq(strike)
             d0_level.append({
                 "rank": i,
-                "nq": round(nq0, 2),
+                "qqq": strike,
+                "nq": p,
                 "gex": gex,
                 "positiv": gex > 0,
-                "abstand": round(nq0 - spot_nq, 1),
-                "prozent": round((nq0 - spot_nq) / spot_nq * 100, 2),
+                "abstand": round(p - spot_nq, 1),
+                "prozent": round((p - spot_nq) / spot_nq * 100, 2),
             })
         d0_block = {
             "vorhanden": True,
             "dte": d0_dte,
             "netto_mrd": round(d0["netto"] / 1e9, 2),
             "regime": "negativ" if d0["netto"] < 0 else "positiv",
-            "call_wall": {
-                "nq": round(d0["call_wall"] + b, 2) if d0["call_wall"] else 0,
-                "abstand": round(d0["call_wall"] + b - spot_nq, 1) if d0["call_wall"] else 0,
-                "prozent": round((d0["call_wall"] + b - spot_nq) / spot_nq * 100, 2) if d0["call_wall"] else 0,
-            },
-            "put_wall": {
-                "nq": round(d0["put_wall"] + b, 2) if d0["put_wall"] else 0,
-                "abstand": round(d0["put_wall"] + b - spot_nq, 1) if d0["put_wall"] else 0,
-                "prozent": round((d0["put_wall"] + b - spot_nq) / spot_nq * 100, 2) if d0["put_wall"] else 0,
-            },
-            "flip": {
-                "vorhanden": d0["flip_gefunden"],
-                "nq": round(d0["flip"] + b, 2) if d0["flip_gefunden"] else 0,
-                "abstand": round(d0["flip"] + b - spot_nq, 1) if d0["flip_gefunden"] else 0,
-                "prozent": round((d0["flip"] + b - spot_nq) / spot_nq * 100, 2) if d0["flip_gefunden"] else 0,
-            },
+            "call_wall": blk(d0["call_wall"]),
+            "put_wall": blk(d0["put_wall"]),
+            "flip": blk(d0["flip"], vorhanden=d0["flip_gefunden"]),
             "level": d0_level,
         }
 
-    brief = analyse(ndx["spot"], spot_nq, ndx.get("iv30") or 0.0)
+    brief = analyse(qqq["spot"], spot_nq, qqq.get("iv30") or 0.0, q)
 
     daten = {
         "stand": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -387,47 +412,25 @@ def main() -> int:
         "brief": brief,
         "marktbild": marktbild({
             "spot_nq": spot_nq,
-            "flip": (ndx["flip"] + b) if ndx["flip_gefunden"] else 0,
-            "call_wall": (ndx["call_wall"] + b) if ndx["call_wall"] else 0,
-            "put_wall": (ndx["put_wall"] + b) if ndx["put_wall"] else 0,
+            "flip": nq(qqq["flip"]) if qqq["flip_gefunden"] else 0,
+            "call_wall": nq(qqq["call_wall"]) if qqq["call_wall"] else 0,
+            "put_wall": nq(qqq["put_wall"]) if qqq["put_wall"] else 0,
             "d0": {
-                "call_wall": (d0["call_wall"] + b) if d0 and d0["call_wall"] else 0,
-                "put_wall": (d0["put_wall"] + b) if d0 and d0["put_wall"] else 0,
+                "call_wall": nq(d0["call_wall"]) if d0 and d0["call_wall"] else 0,
+                "put_wall": nq(d0["put_wall"]) if d0 and d0["put_wall"] else 0,
             },
         }, brief),
-        "basis": round(b, 1),
-        "spot_ndx": ndx["spot"],
+        "quelle": f"{QUELLE} (CBOE, 15 min verzoegert) — umgerechnet auf NQ",
+        "quot": round(q, 4),
+        "spot_qqq": qqq["spot"],
         "spot_nq": round(spot_nq, 2),
-        "netto_mrd": round(ndx["netto"] / 1e9, 2),
-        "regime": "negativ" if ndx["netto"] < 0 else "positiv",
-        "call_wall": {
-            "ndx": ndx["call_wall"],
-            "nq": round(ndx["call_wall"] + b, 2),
-            "abstand": round(ndx["call_wall"] + b - spot_nq, 1),
-            "prozent": round((ndx["call_wall"] + b - spot_nq) / spot_nq * 100, 2),
-        },
-        "put_wall": {
-            "ndx": ndx["put_wall"],
-            "nq": round(ndx["put_wall"] + b, 2),
-            "abstand": round(ndx["put_wall"] + b - spot_nq, 1),
-            "prozent": round((ndx["put_wall"] + b - spot_nq) / spot_nq * 100, 2),
-        },
-        "flip": {
-            "vorhanden": ndx["flip_gefunden"],
-            "ndx": ndx["flip"],
-            "nq": round(ndx["flip"] + b, 2) if ndx["flip_gefunden"] else 0,
-            "abstand": round(ndx["flip"] + b - spot_nq, 1) if ndx["flip_gefunden"] else 0,
-            "prozent": round((ndx["flip"] + b - spot_nq) / spot_nq * 100, 2) if ndx["flip_gefunden"] else 0,
-        },
+        "netto_mrd": round(qqq["netto"] / 1e9, 2),
+        "regime": "negativ" if qqq["netto"] < 0 else "positiv",
+        "call_wall": blk(qqq["call_wall"]),
+        "put_wall": blk(qqq["put_wall"]),
+        "flip": blk(qqq["flip"], vorhanden=qqq["flip_gefunden"]),
         "level": level,
         "d0": d0_block,
-        "qqq": {
-            "spot": qqq["spot"],
-            "regime": "negativ" if qqq["netto"] < 0 else "positiv",
-            "call_wall": qqq["call_wall"],
-            "put_wall": qqq["put_wall"],
-            "flip": qqq["flip"] if qqq["flip_gefunden"] else 0,
-        },
     }
 
     ZIEL.parent.mkdir(parents=True, exist_ok=True)

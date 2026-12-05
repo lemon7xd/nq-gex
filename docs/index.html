@@ -111,7 +111,7 @@ function zeichnen(d, app, sub){
   sub.innerHTML = 'Stand ' + stand.toLocaleString('de-DE',
       {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) +
       ` <span style="opacity:.7">(${alter})</span>` +
-      ' · NQ ' + f(d.spot_nq) + ' · Basis ' + (d.basis>0?'+':'') + f(d.basis) +
+      ' · NQ ' + f(d.spot_nq) + ' · QQQ×' + f(d.quot) +
       ' <span class="live"></span>' +
       '<br><span style="opacity:.6">Seite lädt automatisch alle 30 Sek — ' +
       'Server rechnet Mo–Fr alle 5 Minuten neu.</span>';
