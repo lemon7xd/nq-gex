@@ -1,5 +1,5 @@
 {
-  "stand": "2026-12-05T19:20:49+00:00",
+  "stand": "2026-12-05T19:37:03+00:00",
   "gueltig": "2026-12-07",
   "gueltig_text": "Montag, 07.12.",
   "brief": {
@@ -9,7 +9,7 @@
       "Vortagsschluss 27,043 (NQ) — heute -1.48 % davon entfernt.",
       "Pivot (NQ): 27,027 · S1 26,863 · R1 27,207",
       "Erwartete Tagesbewegung ±441 Punkte (1.66 %) aus IV 26.3 %.",
-      "VIX 21.7 — erhöht, Nervosität im Markt.",
+      "VIX 21.7 = <b>nervös</b> · erwartet <b>±364 Punkte (1.37 %)</b> als normale Tagesbewegung. Stops aufweiten, nicht zu früh aussteigen — die Ausschläge sind größer als dein Abstand.",
       "Sektoren: Tech +0.07 %, Konsum +3.51 %, Halbleiter -1.50 % — drückt den Markt."
     ],
     "pivot": 27027.4,
@@ -20,6 +20,50 @@
     "erwartet_pts": 441.0,
     "erwartet_proz": 1.66,
     "vix": 21.67,
+    "vix_block": {
+      "vix": 21.67,
+      "zustand": "nervös",
+      "tag_proz": 1.37,
+      "tag_pts": 364.0,
+      "hinweis": "Stops aufweiten, nicht zu früh aussteigen — die Ausschläge sind größer als dein Abstand.",
+      "skala": [
+        {
+          "bereich": "unter 15",
+          "zustand": "sehr ruhig",
+          "tagesrange": "~0,9 %",
+          "hinweis": "Boxen eng, Trends zäh — kleine Ziele, enge Stops, viel Geduld.",
+          "aktiv": false
+        },
+        {
+          "bereich": "15 – 20",
+          "zustand": "normal",
+          "tagesrange": "1,0 – 1,25 %",
+          "hinweis": "Normalbetrieb — normale Stops und Ziele, alles wie besprochen.",
+          "aktiv": false
+        },
+        {
+          "bereich": "20 – 30",
+          "zustand": "nervös",
+          "tagesrange": "1,25 – 1,9 %",
+          "hinweis": "Stops aufweiten, nicht zu früh aussteigen — die Ausschläge sind größer als dein Abstand.",
+          "aktiv": true
+        },
+        {
+          "bereich": "30 – 40",
+          "zustand": "Angst",
+          "tagesrange": "1,9 – 2,5 %",
+          "hinweis": "Bewegungen übertreiben — große Ziele denken, Position kleiner halten.",
+          "aktiv": false
+        },
+        {
+          "bereich": "über 40",
+          "zustand": "Panik",
+          "tagesrange": "über 2,5 %",
+          "hinweis": "Normale Regeln greifen nicht mehr — nur zuschauen oder extrem klein handeln.",
+          "aktiv": false
+        }
+      ]
+    },
     "sektoren": [
       [
         "Tech",

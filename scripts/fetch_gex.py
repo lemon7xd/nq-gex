@@ -245,12 +245,49 @@ def analyse(spot_qqq: float, spot_nq: float, iv30: float, q: float) -> dict:
         out["erwartet_proz"] = round(em / spot_nq * 100, 2)
         b.append(f"Erwartete Tagesbewegung ±{em:,.0f} Punkte ({em / spot_nq * 100:.2f} %) aus IV {iv30:.1f} %.")
 
-    # ── VIX ──
+    # ── VIX: nicht nur die Zahl, sondern WAS man bei ihr erwarten soll ──
     try:
         v = _yahoo("^VIX")
-        out["vix"] = round(v["preis"], 2)
-        b.append(f"VIX {v['preis']:.1f} — " +
-                 ("erhöht, Nervosität im Markt." if v["preis"] > 20 else "ruhig, normaler Zustand."))
+        vix = float(v["preis"])
+        out["vix"] = round(vix, 2)
+        # 1 Sigma pro Tag aus der annualisierten Zahl (252 Handelstage)
+        tag_proz = vix / math.sqrt(252)
+        tag_pts = spot_nq * tag_proz / 100.0
+
+        # Skala: was bei welchem VIX zu erwarten ist. Werte aus der langen
+        # VIX-Verteilung (VIX ~ Vola p.a.; Tagesrange ~ 1,3 x 1-Sigma).
+        skala = [
+            (15, "unter 15", "sehr ruhig", "~0,9 %",
+             "Boxen eng, Trends zäh — kleine Ziele, enge Stops, viel Geduld."),
+            (20, "15 – 20", "normal", "1,0 – 1,25 %",
+             "Normalbetrieb — normale Stops und Ziele, alles wie besprochen."),
+            (30, "20 – 30", "nervös", "1,25 – 1,9 %",
+             "Stops aufweiten, nicht zu früh aussteigen — die Ausschläge sind größer als dein Abstand."),
+            (40, "30 – 40", "Angst", "1,9 – 2,5 %",
+             "Bewegungen übertreiben — große Ziele denken, Position kleiner halten."),
+            (999, "über 40", "Panik", "über 2,5 %",
+             "Normale Regeln greifen nicht mehr — nur zuschauen oder extrem klein handeln."),
+        ]
+        stufe, eintraege = len(skala) - 1, []
+        for i, (grenze, bereich, zustand, tagesrange, hinweis) in enumerate(skala):
+            if vix < grenze:
+                stufe = i
+                break
+        for i, (grenze, bereich, zustand, tagesrange, hinweis) in enumerate(skala):
+            eintraege.append({"bereich": bereich, "zustand": zustand,
+                              "tagesrange": tagesrange, "hinweis": hinweis,
+                              "aktiv": i == stufe})
+        zustand = skala[stufe][2]
+        out["vix_block"] = {
+            "vix": round(vix, 2),
+            "zustand": zustand,
+            "tag_proz": round(tag_proz, 2),
+            "tag_pts": round(tag_pts, 0),
+            "hinweis": skala[stufe][4],
+            "skala": eintraege,
+        }
+        b.append(f"VIX {vix:.1f} = <b>{zustand}</b> · erwartet <b>±{tag_pts:,.0f} Punkte "
+                 f"({tag_proz:.2f} %)</b> als normale Tagesbewegung. {skala[stufe][4]}")
     except Exception:
         pass
 
