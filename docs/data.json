@@ -1,5 +1,5 @@
 {
-  "stand": "2026-12-07T22:35:48+00:00",
+  "stand": "2026-12-07T23:36:23+00:00",
   "gueltig": "2026-12-07",
   "gueltig_text": "Montag, 07.12.",
   "brief": {
@@ -79,32 +79,32 @@
       ]
     ]
   },
-  "marktbild": "Der Kurs steht 1,056 Punkte unter der Gamma-Flip-Wall (27,546). Damit ist die Gamma-Lage **negativ**: Die Market Maker müssen in Bewegungsrichtung handeln und heizen Trends an. Rücksetzer werden nicht gehalten, Bewegungen laufen weiter. Nach oben ist die **Call Wall 27,943** der erste echte Widerstand — 1,453 Punkte Platz (5.49 %). Das ist rund 3.0× die erwartete Tagesbewegung (±480 Punkte). Nach unten fängt die **Put Wall 26,299** auf — 191 Punkte entfernt (0.72 %). Auch das rund 0.4× die erwartete Bewegung. Die 0DTE-Wände (Call 26,915 / Put 26,381) sind das Tagesgeschäft: sie wachsen über die Session und gelten nur heute. **Was du daraus machst:** Solange der Kurs unter dem Flip bleibt, handelst du in Trendrichtung — Pullbacks sind Einstiege, Fades gegen den Trend scheitern oft an der nächsten Wand. Erst zurück über den Flip kippt das Bild.",
+  "marktbild": "Der Kurs steht 1,056 Punkte unter der Gamma-Flip-Wall (27,546). Damit ist die Gamma-Lage **negativ**: Die Market Maker müssen in Bewegungsrichtung handeln und heizen Trends an. Rücksetzer werden nicht gehalten, Bewegungen laufen weiter. Nach oben ist die **Call Wall 27,943** der erste echte Widerstand — 1,453 Punkte Platz (5.48 %). Das ist rund 3.0× die erwartete Tagesbewegung (±480 Punkte). Nach unten fängt die **Put Wall 26,299** auf — 191 Punkte entfernt (0.72 %). Auch das rund 0.4× die erwartete Bewegung. Die 0DTE-Wände (Call 26,915 / Put 26,381) sind das Tagesgeschäft: sie wachsen über die Session und gelten nur heute. **Was du daraus machst:** Solange der Kurs unter dem Flip bleibt, handelst du in Trendrichtung — Pullbacks sind Einstiege, Fades gegen den Trend scheitern oft an der nächsten Wand. Erst zurück über den Flip kippt das Bild.",
   "quelle": "QQQ (CBOE, 15 min verzoegert) — umgerechnet auf NQ",
   "quot": 41.0923,
-  "spot_qqq": 644.64,
-  "spot_nq": 26489.73,
-  "netto_mrd": -579.16,
+  "spot_qqq": 644.65,
+  "spot_nq": 26490.14,
+  "netto_mrd": -579.01,
   "regime": "negativ",
   "call_wall": {
     "vorhanden": true,
     "qqq": 680.0,
     "nq": 27942.75,
-    "abstand": 1453.0,
-    "prozent": 5.49
+    "abstand": 1452.6,
+    "prozent": 5.48
   },
   "put_wall": {
     "vorhanden": true,
     "qqq": 640.0,
     "nq": 26299.06,
-    "abstand": -190.7,
+    "abstand": -191.1,
     "prozent": -0.72
   },
   "flip": {
     "vorhanden": true,
     "qqq": 670.34,
     "nq": 27545.8,
-    "abstand": 1056.1,
+    "abstand": 1055.7,
     "prozent": 3.99
   },
   "level": [
@@ -112,90 +112,90 @@
       "rank": 1,
       "qqq": 650.0,
       "nq": 26709.98,
-      "gex": -78551673411.962,
+      "gex": -78556247269.10321,
       "positiv": false,
-      "abstand": 220.3,
+      "abstand": 219.8,
       "prozent": 0.83
     },
     {
       "rank": 2,
       "qqq": 640.0,
       "nq": 26299.06,
-      "gex": -55887034786.58707,
+      "gex": -55884688198.490906,
       "positiv": false,
-      "abstand": -190.7,
+      "abstand": -191.1,
       "prozent": -0.72
     },
     {
       "rank": 3,
       "qqq": 620.0,
       "nq": 25477.21,
-      "gex": -55030335838.12824,
+      "gex": -55022919977.46583,
       "positiv": false,
-      "abstand": -1012.5,
+      "abstand": -1012.9,
       "prozent": -3.82
     },
     {
       "rank": 4,
       "qqq": 600.0,
       "nq": 24655.37,
-      "gex": -50867222126.75991,
+      "gex": -50860646631.14526,
       "positiv": false,
-      "abstand": -1834.4,
-      "prozent": -6.92
+      "abstand": -1834.8,
+      "prozent": -6.93
     },
     {
       "rank": 5,
       "qqq": 645.0,
       "nq": 26504.52,
-      "gex": -49773298891.11076,
+      "gex": -49774435029.37383,
       "positiv": false,
-      "abstand": 14.8,
-      "prozent": 0.06
+      "abstand": 14.4,
+      "prozent": 0.05
     },
     {
       "rank": 6,
       "qqq": 630.0,
       "nq": 25888.13,
-      "gex": -47165617445.08845,
+      "gex": -47161525353.226776,
       "positiv": false,
-      "abstand": -601.6,
+      "abstand": -602.0,
       "prozent": -2.27
     },
     {
       "rank": 7,
       "qqq": 635.0,
       "nq": 26093.6,
-      "gex": -44655649107.58262,
+      "gex": -44652659447.567154,
       "positiv": false,
-      "abstand": -396.1,
+      "abstand": -396.5,
       "prozent": -1.5
     },
     {
       "rank": 8,
       "qqq": 625.0,
       "nq": 25682.67,
-      "gex": -38027870056.30965,
+      "gex": -38023719078.456566,
       "positiv": false,
-      "abstand": -807.1,
+      "abstand": -807.5,
       "prozent": -3.05
     },
     {
       "rank": 9,
       "qqq": 610.0,
       "nq": 25066.29,
-      "gex": -32517262269.305344,
+      "gex": -32513029499.430805,
       "positiv": false,
-      "abstand": -1423.4,
-      "prozent": -5.37
+      "abstand": -1423.8,
+      "prozent": -5.38
     },
     {
       "rank": 10,
       "qqq": 590.0,
       "nq": 24244.44,
-      "gex": -23682927776.708904,
+      "gex": -23678895691.26169,
       "positiv": false,
-      "abstand": -2245.3,
+      "abstand": -2245.7,
       "prozent": -8.48
     }
   ],
@@ -208,112 +208,112 @@
       "vorhanden": true,
       "qqq": 655.0,
       "nq": 26915.44,
-      "abstand": 425.7,
+      "abstand": 425.3,
       "prozent": 1.61
     },
     "put_wall": {
       "vorhanden": true,
       "qqq": 642.0,
       "nq": 26381.24,
-      "abstand": -108.5,
+      "abstand": -108.9,
       "prozent": -0.41
     },
     "flip": {
       "vorhanden": true,
       "qqq": 696.25,
       "nq": 28610.5,
-      "abstand": 2120.8,
-      "prozent": 8.01
+      "abstand": 2120.4,
+      "prozent": 8.0
     },
     "level": [
       {
         "rank": 1,
         "qqq": 645.0,
         "nq": 26504.52,
-        "gex": -8209553920.904747,
+        "gex": -8209899519.733424,
         "positiv": false,
-        "abstand": 14.8,
-        "prozent": 0.06
+        "abstand": 14.4,
+        "prozent": 0.05
       },
       {
         "rank": 2,
         "qqq": 649.0,
         "nq": 26668.89,
-        "gex": -7156891073.03309,
+        "gex": -7157389239.450239,
         "positiv": false,
-        "abstand": 179.2,
-        "prozent": 0.68
+        "abstand": 178.8,
+        "prozent": 0.67
       },
       {
         "rank": 3,
         "qqq": 642.0,
         "nq": 26381.24,
-        "gex": -6758880206.462194,
+        "gex": -6757973908.10498,
         "positiv": false,
-        "abstand": -108.5,
+        "abstand": -108.9,
         "prozent": -0.41
       },
       {
         "rank": 4,
         "qqq": 640.0,
         "nq": 26299.06,
-        "gex": -5922455986.30872,
+        "gex": -5921577652.207073,
         "positiv": false,
-        "abstand": -190.7,
+        "abstand": -191.1,
         "prozent": -0.72
       },
       {
         "rank": 5,
         "qqq": 643.0,
         "nq": 26422.33,
-        "gex": -3243576123.710655,
+        "gex": -3243199652.087602,
         "positiv": false,
-        "abstand": -67.4,
-        "prozent": -0.25
+        "abstand": -67.8,
+        "prozent": -0.26
       },
       {
         "rank": 6,
         "qqq": 644.0,
         "nq": 26463.43,
-        "gex": -2823615612.5737147,
+        "gex": -2823458756.3869944,
         "positiv": false,
-        "abstand": -26.3,
+        "abstand": -26.7,
         "prozent": -0.1
       },
       {
         "rank": 7,
         "qqq": 650.0,
         "nq": 26709.98,
-        "gex": -2758958585.5347795,
+        "gex": -2759109424.5629077,
         "positiv": false,
-        "abstand": 220.3,
+        "abstand": 219.8,
         "prozent": 0.83
       },
       {
         "rank": 8,
         "qqq": 632.0,
         "nq": 25970.32,
-        "gex": -2344919342.7377625,
+        "gex": -2344789687.309958,
         "positiv": false,
-        "abstand": -519.4,
+        "abstand": -519.8,
         "prozent": -1.96
       },
       {
         "rank": 9,
         "qqq": 638.0,
         "nq": 26216.87,
-        "gex": -1887444439.8747392,
+        "gex": -1887248075.1782722,
         "positiv": false,
-        "abstand": -272.9,
+        "abstand": -273.3,
         "prozent": -1.03
       },
       {
         "rank": 10,
         "qqq": 636.0,
         "nq": 26134.69,
-        "gex": -1851399886.297269,
+        "gex": -1851250967.2562964,
         "positiv": false,
-        "abstand": -355.0,
+        "abstand": -355.4,
         "prozent": -1.34
       }
     ]
