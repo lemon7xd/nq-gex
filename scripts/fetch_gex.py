@@ -37,13 +37,25 @@ ZIEL = Path(__file__).resolve().parent.parent / "docs" / "data.json"
 QUELLE = "QQQ"
 
 
+_KETTE: dict[str, dict] = {}
+
+
 def hole(symbol: str) -> dict:
+    """Rohe Optionskette — mit Laufzeit-Cache.
+
+    Die Kette ist ~5,6 MB und wird fuer alle Faelligkeiten GLEICH geladen.
+    Ohne Cache hat die 0DTE-Schleife sie bis zu 8x gezogen (gemessen 2026-12-07).
+    """
+    if symbol in _KETTE:
+        return _KETTE[symbol]
     pfad = "QQQ" if symbol == "QQQ" else f"_{symbol}"
     url = f"https://cdn.cboe.com/api/global/delayed_quotes/options/{pfad}.json"
     ctx = ssl.create_default_context()
     req = urllib.request.Request(url, headers=KOPF)
     with urllib.request.urlopen(req, timeout=60, context=ctx) as r:
-        return json.loads(r.read())["data"]
+        daten = json.loads(r.read())["data"]
+    _KETTE[symbol] = daten
+    return daten
 
 
 def bs_gamma(s: float, k: float, t: float, sigma: float) -> float:
@@ -311,6 +323,68 @@ def analyse(spot_qqq: float, spot_nq: float, iv30: float, q: float) -> dict:
     return out
 
 
+def flow_block(daten: dict) -> dict:
+    """FLOW: was HEUTE an Optionen durch die Boerse gegangen ist.
+
+    Warum das nicht das GEX ersetzt, sondern daneben gehoert:
+    das GEX haengt am Open Interest — und das veroeffentlicht die OCC nur
+    1x/Tag (Tagesende), mehr gibt es auch gegen Geld nicht. Diese Zahl hier
+    haengt am VOLUMEN, und das kommt minuetlich an. Sie bewegt sich also
+    wirklich intraday, waehrend das OI stillsteht.
+
+    GERECHNET wird der PRAeMIEN-Druck, nicht die Kontraktzahl: 10.000
+    OTM-Scheine fuer 5 Cent sagen weniger als 200 ATM-Kontrakte.
+        score_tag = 100 x (Call-Prämie - Put-Prämie) / (Call + Put)
+
+    EHRLICHE GRENZE (gemessen 2026-12-07): die Kette zeigt KEINE
+    Aggressor-Seite — ob ein Kontrakt aggressiv GEKAUFT oder VERKAUFT wurde,
+    laesst sich daraus nicht lesen. Dafuer braeuchte man Tickdaten mit
+    Bid/Ask-Seite, und die gibt es fuer CME-Optionen gratis nirgends.
+    Gemessen wird also Aktivitaet + Seite (Call vs. Put) + Dringlichkeit
+    (0DTE-Anteil), nicht Kauf gegen Verkauf.
+    """
+    heute = datetime.now(timezone.utc).date()
+    cv = pv = cp = pp = dv = n0 = 0.0
+    for o in daten.get("options", []):
+        m = MUSTER.match(o.get("option", "") or "")
+        if not m:
+            continue
+        try:
+            verfall = datetime.strptime("20" + m.group(2), "%Y%m%d").date()
+        except ValueError:
+            continue
+        tage = (verfall - heute).days
+        if tage < 0:
+            continue
+        vol = float(o.get("volume") or 0)
+        if vol <= 0:
+            continue
+        bid = float(o.get("bid") or 0)
+        ask = float(o.get("ask") or 0)
+        mid = (bid + ask) / 2.0 if (bid > 0 and ask > 0) else float(o.get("last_trade_price") or 0)
+        praemie = vol * mid * 100.0
+        dv += vol * float(o.get("delta") or 0)
+        if tage == 0:
+            n0 += vol
+        if m.group(3) == "C":
+            cv += vol
+            cp += praemie
+        else:
+            pv += vol
+            pp += praemie
+    gesamt = cp + pp
+    vol_ges = cv + pv
+    return {
+        "score_tag": round(100.0 * (cp - pp) / gesamt, 1) if gesamt > 0 else 0.0,
+        "dte0": round(n0 / vol_ges * 100.0, 1) if vol_ges > 0 else 0.0,
+        "cv": int(cv),
+        "pv": int(pv),
+        "cp_mio": round(cp / 1e6, 2),
+        "pp_mio": round(pp / 1e6, 2),
+        "dv_k": round(dv / 1e3, 1),
+    }
+
+
 def marktbild(res: dict, brief: dict) -> str:
     """Klartext: was die Zahlen gerade im Markt bedeuten.
 
@@ -442,6 +516,40 @@ def main() -> int:
 
     brief = analyse(qqq["spot"], spot_nq, qqq.get("iv30") or 0.0, q)
 
+    # ── FLOW: volumenbasiert, bewegt sich INTRADAY (im Gegensatz zum OI) ──
+    flow = flow_block(hole(QUELLE))
+    jetzt = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    tag = jetzt[:10]
+
+    # Verlauf anhaengen. Er bleibt ueber die Laeufe erhalten, weil data.json
+    # im Repo liegt und bei jedem Lauf mitgeschrieben wird — keine zweite
+    # Datei noetig. Begrenzt auf die letzten 3 Handelstage.
+    verlauf = []
+    if ZIEL.exists():
+        try:
+            verlauf = ((json.loads(ZIEL.read_text(encoding="utf-8")).get("flow") or {})
+                       .get("verlauf") or [])
+        except Exception:
+            verlauf = []
+    vorher = verlauf[-1] if verlauf else None
+    punkt = {"ts": jetzt, "tag": tag, **flow}
+
+    # MARGINALER Score: was seit dem letzten Lauf DAZUGEKOMMEN ist. Nur
+    # vergleichbar, wenn es derselbe Handelstag ist — das Tagesvolumen laeuft
+    # jeden Morgen auf 0 zurueck. Ohne Vorlaeufer gilt der Tageswert.
+    dcp = dpp = 0.0
+    if vorher and vorher.get("tag") == tag:
+        dcp = flow["cp_mio"] - vorher.get("cp_mio", 0)
+        dpp = flow["pp_mio"] - vorher.get("pp_mio", 0)
+    punkt["score"] = (round(100.0 * (dcp - dpp) / (dcp + dpp), 1)
+                      if (dcp + dpp) > 0 else flow["score_tag"])
+    flow["score"] = punkt["score"]   # auch fuer die Anzeige des aktuellen Punkts
+
+    verlauf.append(punkt)
+    letzte_tage = sorted({p["tag"] for p in verlauf})[-3:]
+    verlauf = [p for p in verlauf if p["tag"] in letzte_tage]
+    flow["verlauf"] = verlauf
+
     daten = {
         "stand": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "gueltig": brief.get("gueltig", ""),
@@ -468,6 +576,7 @@ def main() -> int:
         "flip": blk(qqq["flip"], vorhanden=qqq["flip_gefunden"]),
         "level": level,
         "d0": d0_block,
+        "flow": flow,
     }
 
     ZIEL.parent.mkdir(parents=True, exist_ok=True)
@@ -475,6 +584,8 @@ def main() -> int:
     print(f"geschrieben: {ZIEL}")
     print(f"NQ {spot_nq:,.0f} | Regime {daten['regime']} | CW {daten['call_wall']['nq']:,.0f} | "
           f"PW {daten['put_wall']['nq']:,.0f} | Flip {daten['flip']['nq']:,.0f}")
+    print(f"FLOW Tag {flow['score_tag']:+.1f} | marginal {punkt['score']:+.1f} | "
+          f"0DTE {flow['dte0']:.0f} % | Prämie Call {flow['cp_mio']:.1f} Mio / Put {flow['pp_mio']:.1f} Mio")
     return 0
 
 

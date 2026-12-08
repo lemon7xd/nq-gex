@@ -229,10 +229,53 @@ function zeichnen(d, app, sub){
          'Kurs über Flip = Bewegungen werden gedämpft (Range, Fades an den Wänden). ' +
          'Kurs unter Flip = Trends laufen weiter, Fades scheitern. ' +
          'Blau/grün = bremsende Zonen, rot = beschleunigende Zonen.</div>';
-  }
+    }
 
-  app.innerHTML = h;
-}
+    // ── FLOW: volumenbasiert, bewegt sich INTRADAY (das OI steht still) ──
+    const fl = d.flow || {};
+    if(fl.verlauf && fl.verlauf.length){
+    const z = fl.score_tag ?? 0, m = fl.score ?? 0;
+    const stufe = z >  25 ? ['starker Call-Druck','Käufe dominieren. Trendtag nach oben — Pullbacks werden gekauft, Fades nach oben scheitern.']
+                 : z >   8 ? ['Call-Druck','leicht auf der Käuferseite. Rücksetzer sind eher Chancen als Warnsignale.']
+                 : z >= -8 ? ['ausgewogen','keine Seite dominiert. Boxen und Fades laufen, Trendfolge bringt wenig.']
+                 : z >= -25 ? ['Put-Druck','leicht auf der Verkäuferseite. Rallys werden verkauft, Stops nicht zu eng unter die Marke.']
+                 : ['starker Put-Druck','Verkäufe dominieren. Short-Seite bevorzugt — Rallys shorten, Longs sind gegen den Strom.'];
+    h += '<div class="h" style="margin-top:10px">FLOW — WAS HEUTE DURCH DIE BÖRSE GEGANGEN IST</div>';
+    h += `<div class="bul"><b>Score ${z>0?'+':''}${f(z)} = ${stufe[0]}</b> · ` +
+         `letzte 5 Min <b>${m>0?'+':''}${f(m)}</b> · 0DTE-Anteil <b>${f(fl.dte0||0)} %</b></div>`;
+    h += `<div class="bul" style="opacity:.75">Prämie heute: <b>Call ${f(fl.cp_mio||0)} Mio $</b> gegen ` +
+         `<b>Put ${f(fl.pp_mio||0)} Mio $</b> · Kontrakte ${f(fl.cv||0)} / ${f(fl.pv||0)} · Delta-Druck ${f(fl.dv_k||0)}k</div>`;
+    h += '<canvas id="flowchart" style="width:100%;height:120px;display:block;margin:8px 0 4px"></canvas>';
+    h += `<div class="bul"><b>So liest du das:</b> ${stufe[1]}</div>`;
+    h += '<div class="bul" style="opacity:.7"><b>Grenze ehrlich benannt:</b> Der Score hängt am VOLUMEN (minütlich) statt am ' +
+         'Open Interest (1×/Tag) — er bewegt sich also wirklich intraday. Aber Kauf gegen Verkauf sieht die Kette nicht, ' +
+         'nur Call gegen Put: dafür bräuchte man Tickdaten mit Bid/Ask-Seite, und die gibt es für CME-Optionen gratis nirgends.</div>';
+    }
+
+    app.innerHTML = h;
+
+    // Flow-Verlauf zeichnen — NACH dem Einfügen, weil das Canvas erst jetzt
+    // existiert. Gezeigt wird der HEUTIGE Tag; gibt es erst einen Punkt,
+    // faellt die Linie auf die letzten 3 Tage zurueck.
+    const fc = document.getElementById('flowchart');
+    if(fc && fl.verlauf && fl.verlauf.length){
+    const tage = [...new Set(fl.verlauf.map(p => p.tag))];
+    const heute = fl.verlauf.filter(p => p.tag === tage[tage.length - 1]);
+    const R = heute.length > 1 ? heute : fl.verlauf;
+    const ctx = fc.getContext('2d');
+    const W = Math.max(320, fc.clientWidth || 600), H = 120;
+    fc.width = W * 2; fc.height = H * 2; ctx.scale(2, 2);
+    const yy = v => H / 2 - (Math.max(-100, Math.min(100, v)) / 100) * (H / 2 - 10);
+    const xx = i => R.length < 2 ? W / 2 : 10 + i * (W - 20) / (R.length - 1);
+    ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(0, yy(0)); ctx.lineTo(W, yy(0)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = '#d266ff'; ctx.lineWidth = 2; ctx.beginPath();
+    R.forEach((p, i) => i ? ctx.lineTo(xx(i), yy(p.score_tag)) : ctx.moveTo(xx(i), yy(p.score_tag)));
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    R.forEach((p, i) => { ctx.beginPath(); ctx.arc(xx(i), yy(p.score), 1.8, 0, 6.29); ctx.fill(); });
+    }
+    }
 
 let letzteDaten = null;
 
