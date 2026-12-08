@@ -39,5 +39,12 @@ jobs:
             echo "keine Änderung"
           else
             git commit -m "GEX $(date -u +%Y-%m-%d_%H:%M)"
+            # Vor dem Push holen: diese Action UND ein manueller Push vom
+            # heimischen Rechner schreiben BEIDE docs/data.json. Ohne diesen
+            # Zug wurde einer von beiden still abgewiesen und sein Stand
+            # fehlte bis zum naechsten Lauf (passiert am 2026-12-08).
+            # -X theirs: bei einem Clash auf data.json gewinnt die frisch
+            # gerechnete Fassung dieser Action.
+            git pull --rebase -X theirs -q || { git rebase --abort 2>/dev/null || true; }
             git push
           fi
