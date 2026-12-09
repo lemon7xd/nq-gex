@@ -23,7 +23,7 @@ import math
 import re
 import ssl
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date, timedelta
 from pathlib import Path
 
 KOPF = {
@@ -65,6 +65,40 @@ def bs_gamma(s: float, k: float, t: float, sigma: float) -> float:
     return math.exp(-0.5 * d1 * d1) / math.sqrt(2 * math.pi) / (s * sigma * math.sqrt(t))
 
 
+def ny_offset(tag: date) -> int:
+    """US-Ostkueste als Stunden gegen UTC (-5 EST, -4 EDT).
+
+    Ohne zusaetzliche Pakete, damit der GitHub-Runner (Linux, hat tzdata) und
+    Windows (hat meist KEINES) dasselbe Ergebnis liefern.
+    """
+    m = date(tag.year, 3, 8)                   # zweiter Sonntag im Maerz
+    while m.weekday() != 6:
+        m += timedelta(days=1)
+    n = date(tag.year, 11, 1)                  # erster Sonntag im November
+    while n.weekday() != 6:
+        n += timedelta(days=1)
+    return -4 if m <= tag < n else -5
+
+
+def restzeit_jahre(verfall: date) -> float:
+    """Restlaufzeit in Jahren bis 16:00 New York am Verfallstag.
+
+    FRUEHER stand hier `max(tage, 1) / 365` — fuer 0DTE also pauschal ein Tag.
+    Das uebertreibt die Ausschlaege am Verfallstag: Gamma reagiert dort
+    ausserordentlich auf die VERBLEIBENDEN STUNDEN (so steht es in der
+    Branchenanleitung zur GEX-Methodik wortwoertlich). Gemessen 2026-12-08:
+    mit der Pauschalannahme schlug unsere Zahl bei 2 % Kursbewegung um 44 %
+    durch. Mit echten Stunden wird die Kurve deutlich ruhiger.
+    """
+    ende = datetime(
+        verfall.year, verfall.month, verfall.day, 16, 0,
+        tzinfo=timezone(timedelta(hours=ny_offset(verfall))))
+    rest = (ende - datetime.now(timezone.utc)).total_seconds()
+    if rest <= 0:
+        return 1.0 / (365.0 * 24.0)            # abgelaufen: eine Stunde Rest
+    return rest / (365.0 * 24.0 * 3600.0)
+
+
 def kontrakte(daten: dict, maxdte: int | None = None) -> list:
     heute = datetime.now(timezone.utc).date()
     out = []
@@ -85,7 +119,8 @@ def kontrakte(daten: dict, maxdte: int | None = None) -> list:
         oi = float(o.get("open_interest") or 0)
         if oi <= 0 or iv <= 0 or iv > 5:
             continue
-        out.append((int(m.group(4)) / 1000.0, tage, iv, oi, m.group(3) == "C"))
+        out.append((int(m.group(4)) / 1000.0, tage, iv, oi, m.group(3) == "C",
+                    restzeit_jahre(verfall)))
     return out
 
 
@@ -97,9 +132,13 @@ def rechnen(symbol: str, maxdte: int | None = None) -> dict:
         raise RuntimeError(f"{symbol}: keine Kontrakte")
 
     gex, call_g, put_g = {}, {}, {}
-    for strike, tage, iv, oi, call in ks:
-        g = bs_gamma(spot, strike, max(tage, 1) / 365.0, iv)
-        v = oi * g * spot * spot * 100 * (1 if call else -1)
+    for strike, tage, iv, oi, call, t in ks:
+        g = bs_gamma(spot, strike, t, iv)
+        # EINHEIT wie die Branchenkonvention (SqueezeMetrics 2017, SpotGamma):
+        #   GEX = Gamma x OI x 100 x Kurs^2 x 0,01   = Dollar je 1 % Bewegung
+        # Frueher fehlte das 0,01 — dann stand "je 1 $" da, und unsere Zahlen
+        # waren rund 100x groesser als alles, was man vergleichend liest.
+        v = oi * g * spot * spot * 100 * 0.01 * (1 if call else -1)
         gex[strike] = gex.get(strike, 0.0) + v
         gw = oi * g                       # Gamma-Gewicht je Strike (wie in der Historie)
         if call:
@@ -109,8 +148,8 @@ def rechnen(symbol: str, maxdte: int | None = None) -> dict:
 
     def gesamt(s: float) -> float:
         return sum(
-            oi * bs_gamma(s, k, max(t, 1) / 365.0, iv) * s * s * 100 * (1 if c else -1)
-            for k, t, iv, oi, c in ks
+            oi * bs_gamma(s, k, t, iv) * s * s * 100 * 0.01 * (1 if c else -1)
+            for k, _tg, iv, oi, c, t in ks
         )
 
     band = spot * 0.10
