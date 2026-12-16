@@ -1,30 +1,30 @@
 {
-  "stand": "2026-12-16T19:17:19+00:00",
+  "stand": "2026-12-16T19:54:57+00:00",
   "gueltig": "2026-12-16",
   "gueltig_text": "Mittwoch, 16.12.",
   "brief": {
     "gueltig": "2026-12-16",
     "gueltig_text": "Mittwoch, 16.12.",
     "bullets": [
-      "Vortagsschluss 26,970 (NQ) — heute -1.58 % davon entfernt.",
+      "Vortagsschluss 26,970 (NQ) — heute -1.66 % davon entfernt.",
       "Pivot (NQ): 26,924 · S1 26,777 · R1 27,118",
-      "Erwartete Tagesbewegung ±454 Punkte (1.71 %) aus IV 27.1 %.",
-      "VIX 23.5 = <b>nervös</b> · erwartet <b>±393 Punkte (1.48 %)</b> als normale Tagesbewegung. Stops aufweiten, nicht zu früh aussteigen — die Ausschläge sind größer als dein Abstand.",
-      "Sektoren: Tech -4.69 %, Konsum -6.23 %, Halbleiter -5.43 % — drückt den Markt."
+      "Erwartete Tagesbewegung ±455 Punkte (1.72 %) aus IV 27.3 %.",
+      "VIX 23.6 = <b>nervös</b> · erwartet <b>±394 Punkte (1.48 %)</b> als normale Tagesbewegung. Stops aufweiten, nicht zu früh aussteigen — die Ausschläge sind größer als dein Abstand.",
+      "Sektoren: Tech -4.60 %, Konsum -6.42 %, Halbleiter -5.33 % — drückt den Markt."
     ],
-    "pivot": 26924.5,
-    "r1": 27117.8,
-    "s1": 26777.0,
-    "gestern": 26970.25,
-    "tag_prozent": -1.58,
-    "erwartet_pts": 454.0,
-    "erwartet_proz": 1.71,
-    "vix": 23.48,
+    "pivot": 26924.4,
+    "r1": 27117.7,
+    "s1": 26776.9,
+    "gestern": 26970.17,
+    "tag_prozent": -1.66,
+    "erwartet_pts": 455.0,
+    "erwartet_proz": 1.72,
+    "vix": 23.56,
     "vix_block": {
-      "vix": 23.48,
+      "vix": 23.56,
       "zustand": "nervös",
       "tag_proz": 1.48,
-      "tag_pts": 393.0,
+      "tag_pts": 394.0,
       "hinweis": "Stops aufweiten, nicht zu früh aussteigen — die Ausschläge sind größer als dein Abstand.",
       "skala": [
         {
@@ -67,266 +67,266 @@
     "sektoren": [
       [
         "Tech",
-        -4.69
+        -4.6
       ],
       [
         "Konsum",
-        -6.23
+        -6.42
       ],
       [
         "Halbleiter",
-        -5.43
+        -5.33
       ]
     ]
   },
-  "marktbild": "Der Kurs steht 575 Punkte unter der Gamma-Flip-Wall (27,120). Damit ist die Gamma-Lage **negativ**: Die Market Maker müssen in Bewegungsrichtung handeln und heizen Trends an. Rücksetzer werden nicht gehalten, Bewegungen laufen weiter. Nach oben ist die **Call Wall 26,566** der erste echte Widerstand — 22 Punkte Platz (0.08 %). Das ist rund 0.0× die erwartete Tagesbewegung (±454 Punkte). Nach unten fängt die **Put Wall 26,151** auf — 394 Punkte entfernt (1.48 %). Auch das rund 0.9× die erwartete Bewegung. Die 0DTE-Wände (Call 26,566 / Put 26,442) sind das Tagesgeschäft: sie wachsen über die Session und gelten nur heute. **Was du daraus machst:** Solange der Kurs unter dem Flip bleibt, handelst du in Trendrichtung — Pullbacks sind Einstiege, Fades gegen den Trend scheitern oft an der nächsten Wand. Erst zurück über den Flip kippt das Bild.",
+  "marktbild": "Der Kurs steht 608 Punkte unter der Gamma-Flip-Wall (27,131). Damit ist die Gamma-Lage **negativ**: Die Market Maker müssen in Bewegungsrichtung handeln und heizen Trends an. Rücksetzer werden nicht gehalten, Bewegungen laufen weiter. Nach oben ist die **Call Wall 26,566** der erste echte Widerstand — 43 Punkte Platz (0.16 %). Das ist rund 0.1× die erwartete Tagesbewegung (±455 Punkte). Nach unten fängt die **Put Wall 26,151** auf — 372 Punkte entfernt (1.40 %). Auch das rund 0.8× die erwartete Bewegung. Die 0DTE-Wände (Call 26,566 / Put 26,442) sind das Tagesgeschäft: sie wachsen über die Session und gelten nur heute. **Was du daraus machst:** Solange der Kurs unter dem Flip bleibt, handelst du in Trendrichtung — Pullbacks sind Einstiege, Fades gegen den Trend scheitern oft an der nächsten Wand. Erst zurück über den Flip kippt das Bild.",
   "quelle": "QQQ (CBOE, 15 min verzoegert) — umgerechnet auf NQ",
-  "quot": 41.5099,
-  "spot_qqq": 639.48,
-  "spot_nq": 26544.78,
-  "netto_mrd": -3.86,
+  "quot": 41.5098,
+  "spot_qqq": 638.96,
+  "spot_nq": 26523.11,
+  "netto_mrd": -4.08,
   "regime": "negativ",
   "call_wall": {
     "vorhanden": true,
     "qqq": 640.0,
-    "nq": 26566.36,
-    "abstand": 21.6,
-    "prozent": 0.08
+    "nq": 26566.28,
+    "abstand": 43.2,
+    "prozent": 0.16
   },
   "put_wall": {
     "vorhanden": true,
     "qqq": 630.0,
-    "nq": 26151.26,
-    "abstand": -393.5,
-    "prozent": -1.48
+    "nq": 26151.18,
+    "abstand": -371.9,
+    "prozent": -1.4
   },
   "flip": {
     "vorhanden": true,
-    "qqq": 653.33,
-    "nq": 27119.69,
-    "abstand": 574.9,
-    "prozent": 2.17
+    "qqq": 653.6,
+    "nq": 27130.81,
+    "abstand": 607.7,
+    "prozent": 2.29
   },
   "level": [
     {
       "rank": 1,
       "qqq": 630.0,
-      "nq": 26151.26,
-      "gex": -760424689.0376501,
+      "nq": 26151.18,
+      "gex": -765624215.9458662,
       "positiv": false,
-      "abstand": -393.5,
-      "prozent": -1.48
+      "abstand": -371.9,
+      "prozent": -1.4
     },
     {
       "rank": 2,
       "qqq": 620.0,
-      "nq": 25736.16,
-      "gex": -582349420.5962541,
+      "nq": 25736.08,
+      "gex": -588411069.2284007,
       "positiv": false,
-      "abstand": -808.6,
-      "prozent": -3.05
+      "abstand": -787.0,
+      "prozent": -2.97
     },
     {
       "rank": 3,
       "qqq": 625.0,
-      "nq": 25943.71,
-      "gex": -522817240.5925833,
+      "nq": 25943.63,
+      "gex": -528123520.6232432,
       "positiv": false,
-      "abstand": -601.1,
-      "prozent": -2.26
+      "abstand": -579.5,
+      "prozent": -2.18
     },
     {
       "rank": 4,
-      "qqq": 640.0,
-      "nq": 26566.36,
-      "gex": -496070365.1055871,
+      "qqq": 600.0,
+      "nq": 24905.89,
+      "gex": -497122723.69841325,
       "positiv": false,
-      "abstand": 21.6,
-      "prozent": 0.08
+      "abstand": -1617.2,
+      "prozent": -6.1
     },
     {
       "rank": 5,
-      "qqq": 600.0,
-      "nq": 24905.97,
-      "gex": -485145826.9927892,
+      "qqq": 640.0,
+      "nq": 26566.28,
+      "gex": -482842157.00448513,
       "positiv": false,
-      "abstand": -1638.8,
-      "prozent": -6.17
+      "abstand": 43.2,
+      "prozent": 0.16
     },
     {
       "rank": 6,
       "qqq": 635.0,
-      "nq": 26358.81,
-      "gex": -445549873.07570475,
+      "nq": 26358.73,
+      "gex": -452219880.68917304,
       "positiv": false,
-      "abstand": -186.0,
-      "prozent": -0.7
+      "abstand": -164.4,
+      "prozent": -0.62
     },
     {
       "rank": 7,
       "qqq": 610.0,
-      "nq": 25321.06,
-      "gex": -391334759.9029017,
+      "nq": 25320.98,
+      "gex": -397197513.05798477,
       "positiv": false,
-      "abstand": -1223.7,
-      "prozent": -4.61
+      "abstand": -1202.1,
+      "prozent": -4.53
     },
     {
       "rank": 8,
       "qqq": 650.0,
-      "nq": 26981.46,
-      "gex": -339672299.95663416,
+      "nq": 26981.38,
+      "gex": -351137475.5867043,
       "positiv": false,
-      "abstand": 436.7,
-      "prozent": 1.65
+      "abstand": 458.3,
+      "prozent": 1.73
     },
     {
       "rank": 9,
       "qqq": 615.0,
-      "nq": 25528.61,
-      "gex": -211027475.43220538,
+      "nq": 25528.53,
+      "gex": -213693164.54266432,
       "positiv": false,
-      "abstand": -1016.2,
-      "prozent": -3.83
+      "abstand": -994.6,
+      "prozent": -3.75
     },
     {
       "rank": 10,
-      "qqq": 590.0,
-      "nq": 24490.87,
-      "gex": -196957268.4501525,
-      "positiv": false,
-      "abstand": -2053.9,
-      "prozent": -7.74
+      "qqq": 638.0,
+      "nq": 26483.26,
+      "gex": 209850876.38151735,
+      "positiv": true,
+      "abstand": -39.8,
+      "prozent": -0.15
     }
   ],
   "d0": {
     "vorhanden": true,
     "dte": 0,
-    "netto_mrd": 0.8,
+    "netto_mrd": 0.77,
     "regime": "positiv",
     "call_wall": {
       "vorhanden": true,
       "qqq": 640.0,
-      "nq": 26566.36,
-      "abstand": 21.6,
-      "prozent": 0.08
+      "nq": 26566.28,
+      "abstand": 43.2,
+      "prozent": 0.16
     },
     "put_wall": {
       "vorhanden": true,
       "qqq": 637.0,
-      "nq": 26441.83,
-      "abstand": -102.9,
-      "prozent": -0.39
+      "nq": 26441.75,
+      "abstand": -81.4,
+      "prozent": -0.31
     },
     "flip": {
       "vorhanden": true,
-      "qqq": 632.58,
-      "nq": 26258.36,
-      "abstand": -286.4,
-      "prozent": -1.08
+      "qqq": 632.24,
+      "nq": 26244.16,
+      "abstand": -278.9,
+      "prozent": -1.05
     },
     "level": [
       {
         "rank": 1,
         "qqq": 638.0,
-        "nq": 26483.34,
-        "gex": 148507086.3849186,
+        "nq": 26483.26,
+        "gex": 215179704.61886418,
         "positiv": true,
-        "abstand": -61.4,
-        "prozent": -0.23
+        "abstand": -39.8,
+        "prozent": -0.15
       },
       {
         "rank": 2,
         "qqq": 639.0,
-        "nq": 26524.85,
-        "gex": 135332513.2695442,
+        "nq": 26524.77,
+        "gex": 197274247.53264225,
         "positiv": true,
-        "abstand": -19.9,
-        "prozent": -0.08
+        "abstand": 1.7,
+        "prozent": 0.01
       },
       {
         "rank": 3,
-        "qqq": 643.0,
-        "nq": 26690.89,
-        "gex": 130090496.37429911,
+        "qqq": 641.0,
+        "nq": 26607.79,
+        "gex": 114054528.31394091,
         "positiv": true,
-        "abstand": 146.1,
-        "prozent": 0.55
+        "abstand": 84.7,
+        "prozent": 0.32
       },
       {
         "rank": 4,
-        "qqq": 641.0,
-        "nq": 26607.87,
-        "gex": 105379455.94893599,
+        "qqq": 643.0,
+        "nq": 26690.81,
+        "gex": 79055376.05350235,
         "positiv": true,
-        "abstand": 63.1,
-        "prozent": 0.24
+        "abstand": 167.7,
+        "prozent": 0.63
       },
       {
         "rank": 5,
         "qqq": 640.0,
-        "nq": 26566.36,
-        "gex": 55076108.879301965,
+        "nq": 26566.28,
+        "gex": 72591549.25704896,
         "positiv": true,
-        "abstand": 21.6,
-        "prozent": 0.08
+        "abstand": 43.2,
+        "prozent": 0.16
       },
       {
         "rank": 6,
-        "qqq": 642.0,
-        "nq": 26649.38,
-        "gex": 43724193.31107632,
-        "positiv": true,
-        "abstand": 104.6,
-        "prozent": 0.39
+        "qqq": 637.0,
+        "nq": 26441.75,
+        "gex": -49342440.84460614,
+        "positiv": false,
+        "abstand": -81.4,
+        "prozent": -0.31
       },
       {
         "rank": 7,
         "qqq": 635.0,
-        "nq": 26358.81,
-        "gex": 41407587.545034625,
+        "nq": 26358.73,
+        "gex": 40505488.6351307,
         "positiv": true,
-        "abstand": -186.0,
-        "prozent": -0.7
+        "abstand": -164.4,
+        "prozent": -0.62
       },
       {
         "rank": 8,
-        "qqq": 645.0,
-        "nq": 26773.91,
-        "gex": 37801024.55675143,
+        "qqq": 642.0,
+        "nq": 26649.3,
+        "gex": 36224426.96936283,
         "positiv": true,
-        "abstand": 229.1,
-        "prozent": 0.86
+        "abstand": 126.2,
+        "prozent": 0.48
       },
       {
         "rank": 9,
-        "qqq": 637.0,
-        "nq": 26441.83,
-        "gex": -37652520.32333578,
-        "positiv": false,
-        "abstand": -102.9,
-        "prozent": -0.39
+        "qqq": 636.0,
+        "nq": 26400.24,
+        "gex": 29019207.721983954,
+        "positiv": true,
+        "abstand": -122.9,
+        "prozent": -0.46
       },
       {
         "rank": 10,
-        "qqq": 644.0,
-        "nq": 26732.4,
-        "gex": 36021344.510769755,
+        "qqq": 633.0,
+        "nq": 26275.71,
+        "gex": 19808398.42287468,
         "positiv": true,
-        "abstand": 187.6,
-        "prozent": 0.71
+        "abstand": -247.4,
+        "prozent": -0.93
       }
     ]
   },
   "flow": {
-    "score_tag": 36.2,
+    "score_tag": 29.6,
     "dte0": 75.0,
-    "cv": 2956953,
-    "pv": 3533375,
-    "cp_mio": 1678.41,
-    "pp_mio": 785.57,
-    "dv_k": 1345.9,
-    "score": 132.1,
+    "cv": 3246618,
+    "pv": 3964761,
+    "cp_mio": 1589.98,
+    "pp_mio": 862.81,
+    "dv_k": 1331.0,
+    "score": 29.6,
     "verlauf": [
       {
         "ts": "2026-12-14T10:35:38+00:00",
@@ -771,6 +771,18 @@
         "pp_mio": 785.57,
         "dv_k": 1345.9,
         "score": 132.1
+      },
+      {
+        "ts": "2026-12-16T19:54:57+00:00",
+        "tag": "2026-12-16",
+        "score_tag": 29.6,
+        "dte0": 75.0,
+        "cv": 3246618,
+        "pv": 3964761,
+        "cp_mio": 1589.98,
+        "pp_mio": 862.81,
+        "dv_k": 1331.0,
+        "score": 29.6
       }
     ]
   }
